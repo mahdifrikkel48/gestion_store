@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import logo from "./icon.jpeg";
+import logo from "./logo.avif";
 
 const tools = [
   { title: "Ajouter un PC", desc: "Publier une nouvelle annonce avec toute la configuration.", to: "/addpc", icon: "+" },
