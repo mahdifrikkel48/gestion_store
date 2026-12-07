@@ -3,6 +3,9 @@ import Admin from "./Admin";
 import Addpc from "./addpc";
 import "./Login.css";
 import Login from "./login";
+import AdminChoix from "./adminchix";
+import Addpcpo from "./adpcportable";
+import Addecran from "./addecran";
 
 function Protected({ children }) {
   const token = localStorage.getItem("token");
@@ -16,6 +19,9 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Protected><Admin /></Protected>} />
         <Route path="/addpc" element={<Protected><Addpc /></Protected>} />
+        <Route path="/AdminChoix" element={<Protected><AdminChoix /></Protected>} />
+        <Route path="/Addpcpo" element={<Protected><Addpcpo /></Protected>} />
+        <Route path="/ecran" element={<Addecran/>}/>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

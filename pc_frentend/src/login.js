@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import logo from "./logo.avif";
+import logo from "./icon.jpeg";
 
 export default function Login() {
   const navigate = useNavigate();

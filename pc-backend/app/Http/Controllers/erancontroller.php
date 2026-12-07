@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\ecran;
+class erancontroller extends Controller
+{
+    public function AddEcran(Request $request)
+    {
+        $validate=$request->validate([
+            'resolution'=>"required|string",
+            'taille'=>"required|string",
+            'type'=>"required|string",
+            'marque'=>"required|string",
+            'model'=>"required|string",
+            'prix'=>"required|string"
+        ]);
+        $pc=ecran::create($validate);
+        return response()->json([
+            "message"=>"ecran ajouter avec succes",
+            "data"=>$pc
+        ]);
+    }
+}
