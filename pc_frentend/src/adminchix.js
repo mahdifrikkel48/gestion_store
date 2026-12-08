@@ -23,6 +23,13 @@ const types = [
         to: "/ecran",
         soon: false,
     },
+    {
+        icon: "🖱️",
+        titre: "Accessoires",
+        desc: "clavier",
+        to: "/clavier",
+        soon: false,
+    },
 ];
 
 export default function AdminChoix() {
