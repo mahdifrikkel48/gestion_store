@@ -24,8 +24,8 @@ const types = [
         soon: false,
     },
     {
-        icon: "🖱️",
-        titre: "Accessoires",
+        icon: "⌨️",
+        titre: "clavier",
         desc: "clavier",
         to: "/clavier",
         soon: false,
