@@ -7,6 +7,9 @@ import AdminChoix from "./adminchix";
 import Addpcpo from "./adpcportable";
 import Addecran from "./addecran";
 import Clavier from "./clavier";
+import Souris from "./Souris";
+import Accesiore from "./accesiore";
+import Afficher from "./homme";
 
 function Protected({ children }) {
   const token = localStorage.getItem("token");
@@ -24,8 +27,13 @@ export default function App() {
         <Route path="/Addpcpo" element={<Protected><Addpcpo /></Protected>} />
         <Route path="/ecran" element={<Addecran/>}/>
         <Route path="/clavier" element={<Clavier/>}/>
+        <Route path="/souris" element={<Souris/>}/>
+        <Route path="/accesior" element={<Accesiore/>}/>
+        <Route path="/homme" element={<Afficher/>}/>
+
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
+    
   );
 }

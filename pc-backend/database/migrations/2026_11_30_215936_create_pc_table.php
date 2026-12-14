@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('biotier');
             $table->string('title');
             $table->string('prise');
+            $table->string("image");
             $table->string('discription');
             $table->timestamps();
         });

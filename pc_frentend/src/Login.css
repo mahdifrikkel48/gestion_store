@@ -2075,3 +2075,103 @@ input:-webkit-autofill {
         scroll-behavior: auto !important;
     }
 }
+
+/* =================================
+   AFFICHER PAGE - USER
+================================= */
+
+.afficher-page {
+    min-height: 100vh;
+    padding: 45px 6%;
+    background: #f5f7fb;
+}
+
+.afficher-page .afficher-header {
+    margin-bottom: 35px;
+}
+
+.afficher-page .afficher-header h1 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #15151b;
+    margin-bottom: 8px;
+}
+
+.afficher-page .afficher-header p {
+    color: #777;
+    font-size: 15px;
+}
+
+.afficher-page .afficher-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.afficher-page .afficher-product {
+    background: white;
+    border: 1px solid #e8eaf0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: transform .3s, box-shadow .3s;
+}
+
+.afficher-page .afficher-product:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.10);
+}
+
+.afficher-page .afficher-product img {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    padding: 15px;
+    background: #fff;
+}
+
+.afficher-page .afficher-product-info {
+    padding: 20px;
+}
+
+.afficher-page .afficher-product-info h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #17171c;
+    margin-bottom: 10px;
+}
+
+.afficher-page .afficher-product-info p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.afficher-page .afficher-price {
+    display: block;
+    color: #0071e3;
+    font-size: 21px;
+    font-weight: 800;
+    margin-top: 15px;
+}
+
+.afficher-page .afficher-empty {
+    text-align: center;
+    padding: 50px 15px;
+    color: #777;
+}
+
+@media (max-width: 600px) {
+    .afficher-page {
+        padding: 30px 18px;
+    }
+
+    .afficher-page .afficher-header h1 {
+        font-size: 27px;
+    }
+
+    .afficher-page .afficher-products {
+        grid-template-columns: 1fr;
+    }
+}

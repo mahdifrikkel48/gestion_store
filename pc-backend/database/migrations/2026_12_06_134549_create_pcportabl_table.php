@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('ram');
             $table->string('ssd');
             $table->string('ecran');
+            $table->string("image");
             $table->string('batries');
             $table->timestamps();
         });

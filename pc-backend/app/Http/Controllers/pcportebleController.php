@@ -18,7 +18,10 @@ class pcportebleController extends Controller
             "batries"=>"required |string", 
             "discription"=>"required |string", 
             "prix"=>"required |string", 
+            "image"=>"required|image|max:3000",
         ]);
+        $validate['image'] = $request->file('image')
+        ->store('pcportable', 'public');
         $pcpot=pc_portable::create($validat);
         return response()->json([
             "message"=>"pc ajouter avec secuss", 

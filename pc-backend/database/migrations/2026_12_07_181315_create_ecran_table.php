@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string("type");
             $table->string("marque");
             $table->string("model");
+            $table->string("image");
             $table->string("prix");
             $table->timestamps();
         });

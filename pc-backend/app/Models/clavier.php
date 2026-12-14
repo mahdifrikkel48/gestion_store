@@ -14,6 +14,7 @@ class clavier extends Model
         "rgb",
         "connection",
         "titre",
-        "prix"
+        "prix",
+        "image"
     ]);
 }

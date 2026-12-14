@@ -11,6 +11,7 @@ export default function Clavier() {
     const [connection, setconnection] = useState("");
     const [titre, settitre] = useState("");
     const [prix, setprix] = useState("");
+    const [image, setimage] = useState(null);
 
     const [loading, setloading] = useState(false);
     const [message, setmessage] = useState(null);
@@ -23,6 +24,8 @@ export default function Clavier() {
         setconnection("");
         settitre("");
         setprix("");
+        setimage(null);
+        document.getElementById("image").value = "";
     };
 
     const clavier = async (e) => {
@@ -31,29 +34,30 @@ export default function Clavier() {
         setloading(true);
         setmessage(null);
 
-        const clavierData = {
-            type: type,
-            taille: taille,
-            switch: switche,
-            rgb: rgb,
-            connection: connection,
-            titre: titre,
-            prix: prix
-        };
+        const clavierData = new FormData();
+
+        clavierData.append("type", type);
+        clavierData.append("taille", taille);
+        clavierData.append("switch", switche);
+        clavierData.append("rgb", rgb);
+        clavierData.append("connection", connection);
+        clavierData.append("titre", titre);
+        clavierData.append("prix", prix);
+        clavierData.append("image", image);
 
         try {
             const res = await fetch("http://127.0.0.1:8000/api/clavier", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
                     "Accept": "application/json"
                 },
-                body: JSON.stringify(clavierData)
+                body: clavierData
             });
 
             const data = await res.json();
 
             if (!res.ok) {
+                console.log(data.errors);
                 throw new Error(
                     JSON.stringify(data.errors || data.message)
                 );
@@ -161,6 +165,21 @@ export default function Clavier() {
                                     value={type}
                                     onChange={(e) => settype(e.target.value)}
                                     placeholder="Ex : Mécanique"
+                                    required
+                                />
+                            </div>
+
+                            {/* Image */}
+                            <div className="field full">
+                                <label htmlFor="image">
+                                    Image du clavier
+                                </label>
+
+                                <input
+                                    id="image"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => setimage(e.target.files[0])}
                                     required
                                 />
                             </div>

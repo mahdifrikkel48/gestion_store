@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string("taille");
             $table->string("rgb");
             $table->string("connection");
+            $table->string("image");
             $table->string("prix");
             $table->timestamps();
         });

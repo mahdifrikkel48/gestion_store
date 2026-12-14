@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import logo from "./icon.jpeg";
 
@@ -11,9 +12,10 @@ export default function Addpcpo() {
     let [prix, setprix] = useState("");
     let [discription, setdiscription] = useState("");
     let [batries, setbatries] = useState("");
+    let [image, setimage] = useState(null);
 
     let [loading, setloading] = useState(false);
-    let [message, setmessage] = useState(null); // { type: "success" | "error", text }
+    let [message, setmessage] = useState(null);
 
     let reset = () => {
         setnom("");
@@ -25,6 +27,8 @@ export default function Addpcpo() {
         setprix("");
         setdiscription("");
         setbatries("");
+        setimage(null);
+        document.getElementById("image").value = "";
     };
 
     let pc = (e) => {
@@ -32,38 +36,50 @@ export default function Addpcpo() {
         setloading(true);
         setmessage(null);
 
+        let formData = new FormData();
+
+        formData.append("nom", nom);
+        formData.append("cpu", cpu);
+        formData.append("gpu", gpu);
+        formData.append("ram", ram);
+        formData.append("ssd", ssd);
+        formData.append("ecran", ecran);
+        formData.append("batries", batries);
+        formData.append("prix", prix);
+        formData.append("discription", discription);
+        formData.append("image", image);
+
         fetch("http://127.0.0.1:8000/api/addpcpo", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
                 "Accept": "application/json",
             },
-            body: JSON.stringify({
-                nom: nom,
-                cpu: cpu,
-                gpu: gpu,
-                ram: ram,
-                ssd: ssd,
-                ecran: ecran,
-                batries: batries,
-                prix: prix,
-                discription: discription,
-            }),
+            body: formData,
         })
-            .then((res) => {
+            .then(async (res) => {
+                let data = await res.json();
+
                 if (!res.ok) {
+                    console.log(data.errors);
                     throw new Error("Erreur HTTP: " + res.status);
                 }
-                return res.json();
+
+                return data;
             })
             .then((data) => {
                 console.log(data);
-                setmessage({ type: "success", text: "PC ajouté avec succès !" });
+                setmessage({
+                    type: "success",
+                    text: "PC ajouté avec succès !"
+                });
                 reset();
             })
             .catch((err) => {
                 console.log(err);
-                setmessage({ type: "error", text: "Erreur lors de l'ajout du PC" });
+                setmessage({
+                    type: "error",
+                    text: "Erreur lors de l'ajout du PC"
+                });
             })
             .finally(() => setloading(false));
     };
@@ -71,7 +87,8 @@ export default function Addpcpo() {
     return (
         <div className="page">
             <div className="shell">
-                {/* ===== Sidebar (tabta) ===== */}
+
+                {/* ===== Sidebar ===== */}
                 <aside className="side">
                     <div className="logo-wrap">
                         <img
@@ -102,7 +119,7 @@ export default function Addpcpo() {
                     <a href="/AdminChoix" className="back">← Retour</a>
 
                     <div className="form-head">
-                        <h2>Ajouter un PC</h2>
+                        <h2>Ajouter un PC portable</h2>
                         <p>
                             Renseignez les informations de votre ordinateur
                             pour publier votre annonce.
@@ -110,8 +127,12 @@ export default function Addpcpo() {
                     </div>
 
                     <form onSubmit={pc}>
+
                         {/* --- Informations générales --- */}
-                        <div className="section-title">Informations générales</div>
+                        <div className="section-title">
+                            Informations générales
+                        </div>
+
                         <div className="grid">
                             <div className="field full">
                                 <label htmlFor="nom">Nom du PC</label>
@@ -121,6 +142,18 @@ export default function Addpcpo() {
                                     value={nom}
                                     onChange={(e) => setnom(e.target.value)}
                                     placeholder="Ex : Lenovo Legion 5"
+                                    required
+                                />
+                            </div>
+
+                            {/* Image */}
+                            <div className="field full">
+                                <label htmlFor="image">Image du PC portable</label>
+                                <input
+                                    id="image"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => setimage(e.target.files[0])}
                                     required
                                 />
                             </div>
@@ -138,6 +171,7 @@ export default function Addpcpo() {
 
                         {/* --- Performances --- */}
                         <div className="section-title">Performances</div>
+
                         <div className="grid">
                             <div className="field">
                                 <label htmlFor="cpu">Processeur (CPU)</label>
@@ -186,6 +220,7 @@ export default function Addpcpo() {
 
                         {/* --- Écran & batterie --- */}
                         <div className="section-title">Écran et batterie</div>
+
                         <div className="grid">
                             <div className="field">
                                 <label htmlFor="ecran">Écran</label>
@@ -212,6 +247,7 @@ export default function Addpcpo() {
 
                         {/* --- Prix --- */}
                         <div className="section-title">Prix</div>
+
                         <div className="grid">
                             <div className="field full">
                                 <label htmlFor="prix">Prix (DH)</label>
@@ -240,9 +276,14 @@ export default function Addpcpo() {
                             </div>
                         )}
 
-                        <button type="submit" className="btn" disabled={loading}>
+                        <button
+                            type="submit"
+                            className="btn"
+                            disabled={loading}
+                        >
                             {loading ? "Envoi en cours..." : "Publier l'annonce"}
                         </button>
+
                     </form>
                 </main>
             </div>

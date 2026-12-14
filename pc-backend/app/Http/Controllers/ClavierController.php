@@ -14,8 +14,11 @@ class ClavierController extends Controller
             "rgb"=>"required |string",
             "type"=>"required |string",
             "prix"=>"required|string",
-            "connection"=>"required|string"
+            "connection"=>"required|string",
+            "image"=>"required|image|max:3000"
         ]);
+        $validate['image'] = $request->file('image')
+        ->store('clavier', 'public');
         $clavier=clavier::create($validat);
         return response()->json([
             "message"=>"CLAVIER AJOUTER AVEC SUCCES",

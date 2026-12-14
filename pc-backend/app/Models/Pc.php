@@ -17,6 +17,7 @@ class Pc extends Model
         'rom',
         'psu',
         'cartemere',
-        'biotier'
+        'biotier',
+        "image"
     ];
 }

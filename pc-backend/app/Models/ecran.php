@@ -13,6 +13,7 @@ class ecran extends Model
         'type',
         'marque',
         'model',
-        'prix'
+        'prix',
+        "image"
     ];
 }

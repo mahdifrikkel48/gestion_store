@@ -14,8 +14,11 @@ class erancontroller extends Controller
             'type'=>"required|string",
             'marque'=>"required|string",
             'model'=>"required|string",
-            'prix'=>"required|string"
+            'prix'=>"required|string",
+             "image"=>"required|image|max:3000",
         ]);
+        $validate['image'] = $request->file('image')
+        ->store('ecrans', 'public');
         $pc=ecran::create($validate);
         return response()->json([
             "message"=>"ecran ajouter avec succes",

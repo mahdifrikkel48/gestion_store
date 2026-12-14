@@ -16,6 +16,7 @@ class pc_portable extends Model
         "ecran", 
         "discription",
         "prix", 
-        "batries"
+        "batries",
+        "image"
     ]);
 }

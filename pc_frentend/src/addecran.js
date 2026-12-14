@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import logo from "./icon.jpeg";
 
@@ -8,9 +9,10 @@ export default function Addecran() {
     let [marque, setmarque] = useState("");
     let [model, setmodel] = useState("");
     let [prix, setprix] = useState("");
+    let [image, setimage] = useState(null);
 
     let [loading, setloading] = useState(false);
-    let [message, setmessage] = useState(null); // { type: "success" | "error", text }
+    let [message, setmessage] = useState(null);
 
     let reset = () => {
         setresolution("");
@@ -19,6 +21,8 @@ export default function Addecran() {
         setmarque("");
         setmodel("");
         setprix("");
+        setimage(null);
+        document.getElementById("image").value = "";
     };
 
     let ecran = (e) => {
@@ -26,36 +30,47 @@ export default function Addecran() {
         setloading(true);
         setmessage(null);
 
-        // 3dl l-URL 7asab l-route dyal Laravel dyalek
+        let formData = new FormData();
+
+        formData.append("resolution", resolution);
+        formData.append("taille", taille);
+        formData.append("type", type);
+        formData.append("marque", marque);
+        formData.append("model", model);
+        formData.append("prix", prix);
+        formData.append("image", image);
+
         fetch("http://127.0.0.1:8000/api/addecran", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
                 "Accept": "application/json",
             },
-            body: JSON.stringify({
-                resolution: resolution,
-                taille: taille,
-                type: type,
-                marque: marque,
-                model: model,
-                prix: prix,
-            }),
+            body: formData,
         })
-            .then((res) => {
+            .then(async (res) => {
+                let data = await res.json();
+
                 if (!res.ok) {
+                    console.log(data.errors);
                     throw new Error("Erreur HTTP: " + res.status);
                 }
-                return res.json();
+
+                return data;
             })
             .then((data) => {
                 console.log(data);
-                setmessage({ type: "success", text: "Écran ajouté avec succès !" });
+                setmessage({
+                    type: "success",
+                    text: "Écran ajouté avec succès !"
+                });
                 reset();
             })
             .catch((err) => {
                 console.log(err);
-                setmessage({ type: "error", text: "Erreur : l'écran n'a pas été ajouté" });
+                setmessage({
+                    type: "error",
+                    text: "Erreur : l'écran n'a pas été ajouté"
+                });
             })
             .finally(() => setloading(false));
     };
@@ -63,7 +78,8 @@ export default function Addecran() {
     return (
         <div className="page">
             <div className="shell">
-                {/* ===== Sidebar (tabta) ===== */}
+
+                {/* ===== Sidebar ===== */}
                 <aside className="side">
                     <div className="logo-wrap">
                         <img
@@ -102,8 +118,10 @@ export default function Addecran() {
                     </div>
 
                     <form onSubmit={ecran}>
+
                         {/* --- Identification --- */}
                         <div className="section-title">Identification</div>
+
                         <div className="grid">
                             <div className="field">
                                 <label htmlFor="marque">Marque</label>
@@ -128,10 +146,23 @@ export default function Addecran() {
                                     required
                                 />
                             </div>
+
+                            {/* Image */}
+                            <div className="field full">
+                                <label htmlFor="image">Image de l'écran</label>
+                                <input
+                                    id="image"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => setimage(e.target.files[0])}
+                                    required
+                                />
+                            </div>
                         </div>
 
                         {/* --- Caractéristiques --- */}
                         <div className="section-title">Caractéristiques</div>
+
                         <div className="grid">
                             <div className="field">
                                 <label htmlFor="resolution">Résolution</label>
@@ -169,6 +200,7 @@ export default function Addecran() {
 
                         {/* --- Prix --- */}
                         <div className="section-title">Prix</div>
+
                         <div className="grid">
                             <div className="field full">
                                 <label htmlFor="prix">Prix (DH)</label>
@@ -197,9 +229,14 @@ export default function Addecran() {
                             </div>
                         )}
 
-                        <button type="submit" className="btn" disabled={loading}>
+                        <button
+                            type="submit"
+                            className="btn"
+                            disabled={loading}
+                        >
                             {loading ? "Envoi en cours..." : "Ajouter l'écran"}
                         </button>
+
                     </form>
                 </main>
             </div>

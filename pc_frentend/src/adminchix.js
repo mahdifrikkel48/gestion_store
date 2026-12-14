@@ -17,8 +17,8 @@ const types = [
         to: "/addpc",
     },
     {
-        icon: "🖱️",
-        titre: "Accessoires",
+        icon: "📺",
+        titre: "écran",
         desc: "Souris, claviers, casques et autres accessoires.",
         to: "/ecran",
         soon: false,
@@ -30,6 +30,21 @@ const types = [
         to: "/clavier",
         soon: false,
     },
+    {
+        icon: "🖱️",
+        titre: "souris",
+        desc: "souris",
+        to: "/souris",
+        soon: false,
+    },
+    {
+        icon: "🧩",
+        titre: "accesior",
+        desc: "accesior",
+        to: "/accesior",
+        soon: false,
+    },
+    
 ];
 
 export default function AdminChoix() {
