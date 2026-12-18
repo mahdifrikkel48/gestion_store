@@ -24,5 +24,10 @@ class erancontroller extends Controller
             "message"=>"ecran ajouter avec succes",
             "data"=>$pc
         ]);
+        
+        
+    }
+    public function Afficher(){
+        return response()->json(ecran::all());
     }
 }

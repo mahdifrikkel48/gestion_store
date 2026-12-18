@@ -36,7 +36,7 @@ export default function Clavier() {
 
         const clavierData = new FormData();
 
-        clavierData.append("type", type);
+        clavierData.append("type", type);   
         clavierData.append("taille", taille);
         clavierData.append("switch", switche);
         clavierData.append("rgb", rgb);

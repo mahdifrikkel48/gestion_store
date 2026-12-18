@@ -17,3 +17,8 @@ Route::post("/clavier" ,[ClavierController::class , "clavier"]);
 Route::post("/souris" ,[SourisController::class , "souris"]);
 Route::post("/accesior" ,[AccesioreController::class , "accesiore"]);
 Route::get("/homme" , [PcController::class , "showpc"]);
+Route::get("/addpcpo" , [pcportebleController::class , "afficher"]);
+Route::get('/ecran' , [erancontroller::class , "Afficher"]);
+Route::get("/souri" ,[SourisController::class , "souri"]);
+Route::get('/add', [ClavierController::class , "Add"]);
+Route::get('/af', [AccesioreController::class, "zbi"]);

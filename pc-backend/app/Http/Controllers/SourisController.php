@@ -24,4 +24,7 @@ class SourisController extends Controller
         ]);      
         
     }
+    public function souri(){
+        return response()->json(seris::all());
+    }
 }
