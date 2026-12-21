@@ -2175,3 +2175,247 @@ input:-webkit-autofill {
         grid-template-columns: 1fr;
     }
 }
+
+.update-pc-page {
+    min-height: 100vh;
+    padding: 45px 20px;
+    background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.15), transparent 35%),
+        #080d18;
+    color: #f8fafc;
+    font-family: Arial, sans-serif;
+}
+
+.update-pc-container {
+    width: 100%;
+    max-width: 950px;
+    margin: auto;
+    padding: 35px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.update-header {
+    margin-bottom: 30px;
+}
+
+.update-tag {
+    display: inline-block;
+    color: #60a5fa;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.update-header h2 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    color: #ffffff;
+}
+
+.update-header p {
+    margin: 0;
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.update-image-section {
+    padding: 22px;
+    margin-bottom: 28px;
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 15px;
+    text-align: center;
+}
+
+.update-image-section h3 {
+    margin: 0 0 20px;
+    color: #e2e8f0;
+}
+
+.update-image-preview {
+    width: 100%;
+    max-width: 330px;
+    height: 210px;
+    margin: 0 auto 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    border: 1px dashed #475569;
+    border-radius: 12px;
+}
+
+.update-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.no-image {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.update-image-label {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.update-image-label:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.update-image-label input {
+    display: none;
+}
+
+.update-image-section small {
+    display: block;
+    margin-top: 12px;
+    color: #94a3b8;
+}
+
+.selected-image-name {
+    color: #60a5fa;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.update-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.update-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.update-field label {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.update-field input,
+.update-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    background: #0b1220;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    outline: none;
+    color: white;
+    font-size: 14px;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.update-field input:focus,
+.update-field textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.13);
+}
+
+.update-field textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.update-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.update-actions button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.update-cancel-btn {
+    background: #334155;
+    color: white;
+}
+
+.update-cancel-btn:hover {
+    background: #475569;
+}
+
+.update-submit-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.update-submit-btn:hover {
+    background: #1d4ed8;
+}
+
+.update-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.update-loading {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080d18;
+    color: white;
+    font-size: 20px;
+}
+
+@media (max-width: 650px) {
+    .update-pc-page {
+        padding: 20px 12px;
+    }
+
+    .update-pc-container {
+        padding: 22px 16px;
+    }
+
+    .update-header h2 {
+        font-size: 24px;
+    }
+
+    .update-fields-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .update-actions {
+        flex-direction: column-reverse;
+    }
+
+    .update-actions button {
+        width: 100%;
+    }
+}
+

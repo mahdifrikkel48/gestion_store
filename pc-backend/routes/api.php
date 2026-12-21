@@ -22,3 +22,4 @@ Route::get('/ecran' , [erancontroller::class , "Afficher"]);
 Route::get("/souri" ,[SourisController::class , "souri"]);
 Route::get('/add', [ClavierController::class , "Add"]);
 Route::get('/af', [AccesioreController::class, "zbi"]);
+Route::put("/update/{id}" , [PcController::class , "update"]);

@@ -4,7 +4,7 @@ import logo from "./icon.jpeg";
 const tools = [
   { title: "Ajouter un PC", desc: "Publier une nouvelle annonce avec toute la configuration.", to: "/AdminChoix", icon: "+" },
   { title: "Liste des annonces", desc: "Consulter toutes les annonces publiées.", to: null, icon: "≡" },
-  { title: "Modifier une annonce", desc: "Changer le prix, la description ou les composants.", to: null, icon: "✎" },
+  { title: "Modifier une annonce", desc: "Changer le prix, la description ou les composants.", to:"/upt", icon: "✎" },
   { title: "Supprimer une annonce", desc: "Retirer une annonce vendue ou expirée.", to: null, icon: "×" },
   { title: "Utilisateurs", desc: "Gérer les comptes et les accès.", to: null, icon: "◉" },
   { title: "Statistiques", desc: "Suivre les ventes et les visites.", to: null, icon: "▲" },
