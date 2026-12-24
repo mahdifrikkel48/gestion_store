@@ -1,14 +1,14 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import "./Login.css";
+import "./updatacc.css";
 
 const API = "http://127.0.0.1:8000";
 
 const emptyPc = {
     name:"",
     discription:"",
-        prix:"", 
+    prix:"", 
    
 };
 
@@ -27,7 +27,7 @@ const getImageUrl = (image) => {
     return `${API}/storage/${cleanPath}`;
 };
 
-export default function UpdatePcpo() {
+export default function Updatesouris() {
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -41,7 +41,7 @@ export default function UpdatePcpo() {
     useEffect(() => {
         const getPc = async () => {
             try {
-                const response = await fetch(`${API}/api/addpcpo`);
+                const response = await fetch(`${API}/api/souri`);
 
                 if (!response.ok) {
                     throw new Error("Erreur lors du chargement des PC");
@@ -60,15 +60,10 @@ export default function UpdatePcpo() {
                 }
 
                 setPc({
-                    nom: produit.nom || "",
+                    name: produit.name || "",
                     prix: produit.prix || "",
                     discription: produit.discription || "",
-                    cpu: produit.cpu || "",
-                    gpu: produit.gpu || "",
-                    ram: produit.ram || "",
-                    ssd: produit.ssd || "",
-                    ecran: produit.ecran || "",
-                    batries: produit.batries || "",
+                   
                     
                 });
 
@@ -139,7 +134,7 @@ export default function UpdatePcpo() {
             formData.append("_method", "PUT");
 
             const response = await fetch(
-                `${API}/api/updat/${id}`,
+                `${API}/api/updater/${id}`,
                 {
                     method: "POST",
                     headers: {
@@ -236,8 +231,8 @@ export default function UpdatePcpo() {
                             <label>Titre</label>
                             <input
                                 type="text"
-                                name="title"
-                                value={pc.nom}
+                                name="name"
+                                value={pc.name}
                                 onChange={handleChange}
                                 required
                             />
@@ -247,7 +242,7 @@ export default function UpdatePcpo() {
                             <label>Prix (DH)</label>
                             <input
                                 type="number"
-                                name="prise"
+                                name="prix"
                                 value={pc.prix}
                                 onChange={handleChange}
                                 required
@@ -265,72 +260,7 @@ export default function UpdatePcpo() {
                             />
                         </div>
 
-                        <div className="update-field">
-                            <label>CPU</label>
-                            <input
-                                type="text"
-                                name="cpu"
-                                value={pc.cpu}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
-                        <div className="update-field">
-                            <label>GPU</label>
-                            <input
-                                type="text"
-                                name="gpu"
-                                value={pc.gpu}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
-                        <div className="update-field">
-                            <label>RAM</label>
-                            <input
-                                type="text"
-                                name="ram"
-                                value={pc.ram}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
-                        <div className="update-field">
-                            <label>ROM</label>
-                            <input
-                                type="text"
-                                name="rom"
-                                value={pc.ssd}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
-                        <div className="update-field">
-                            <label>ecran</label>
-                            <input
-                                type="text"
-                                name="psu"
-                                value={pc.ecran}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
-                        <div className="update-field">
-                            <label>batries</label>
-                            <input
-                                type="text"
-                                name="cartemere"
-                                value={pc.batries}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
+                        
                         
 
                     </div>

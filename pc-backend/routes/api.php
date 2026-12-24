@@ -26,3 +26,5 @@ Route::put("/update/{id}" , [PcController::class , "update"]);
 Route::put("/updat/{id}", [pcportebleController::class , "update"]);
 Route::put("/updates/{id}", [ClavierController::class , "update"]);
 Route::put("/updatess/{id}", [erancontroller::class , "update"]);
+Route::put("/updater/{id}", [SourisController::class , "update"]);
+Route::put("/updatea/{id}", [AccesioreController::class , "update"]);
