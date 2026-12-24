@@ -1110,7 +1110,7 @@ export default function Home() {
                 </div>
             </section>
 
-            <div className="ticker" aria-hidden="true">
+            <div className="ticker" aria-hidden="treu">
                 <div className="ticker-track">
                     {[...TICKER, ...TICKER].map((t, i) => (
                         <span key={i}>{t}</span>

@@ -9,10 +9,13 @@ import Addecran from "./addecran";
 import Clavier from "./clavier";
 import Souris from "./Souris";
 import Accesiore from "./accesiore";
-import Afficher from "./homme";
+import Afficher from "./homme(1)";
 import Updatepc from "./updatepc";
 import Upt from "./updatechios";
 import UpdatePc from "./updatepc";
+import UpdatePcpo from "./updatepcport";
+import Updateclavier from "./updateclavier";
+import Updateecran from "./updateecran";
 
 function Protected({ children }) {
   const token = localStorage.getItem("token");
@@ -34,10 +37,10 @@ export default function App() {
         <Route path="/accesior" element={<Accesiore/>}/>
         <Route path="/homme" element={<Afficher/>}/>
          <Route path="/upt" element={<Upt/>}></Route>
-         <Route path="/updatepc/:id" element={<UpdatePc />} />
-
-
-
+         <Route path="/updatepc/:id" element={<UpdatePc />} />zz
+         <Route path="/updateportable/:id" element={<UpdatePcpo/>} />
+         <Route path="/updateclavier/:id" element={<Updateclavier/>} />
+         <Route path="/updateecran/:id" element={<Updateecran/>} />
         <Route path="*" element={<Navigate to="/homme" replace />} />
       </Routes>
     </BrowserRouter>

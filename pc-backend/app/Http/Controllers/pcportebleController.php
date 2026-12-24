@@ -42,4 +42,49 @@ class pcportebleController extends Controller
             pc_portable::all()
         );
     }
+     public function update(Request $request, $id)
+    {
+        $pcc = pc_portable::find($id);
+
+        if (!$pcc) {
+            return response()->json([
+                'message' => 'Aucun PC trouvé',
+            ], 404);
+        }
+
+       $validated = $request->validate([
+            'nom' => 'required|string',
+            'cpu' => 'required|string',
+            'gpu' => 'required|string',
+            'ram' => 'required|string',
+            'ssd' => 'required|string',
+            'ecran' => 'required|string',
+            'batries' => 'required|string',
+            'discription' => 'required|string',
+            'prix' => 'required|string',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:3000',
+        ]);
+
+        // Remove image from normal fields before updating
+        unset($validated['image']);
+
+        // Update the new image only if one was selected
+        if ($request->hasFile('image')) {
+
+            $newImage = $request->file('image')
+                ->store('pc', 'public');
+
+            // Delete the previous image if it exists
+            
+
+            $validated['image'] = $newImage;
+        }
+
+        $pcc->update($validated);
+
+        return response()->json([
+            'message' => 'PC modifié avec succès',
+            'pc' => $pcc->fresh(),
+        ], 200);
+    }
 }

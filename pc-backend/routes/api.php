@@ -23,3 +23,6 @@ Route::get("/souri" ,[SourisController::class , "souri"]);
 Route::get('/add', [ClavierController::class , "Add"]);
 Route::get('/af', [AccesioreController::class, "zbi"]);
 Route::put("/update/{id}" , [PcController::class , "update"]);
+Route::put("/updat/{id}", [pcportebleController::class , "update"]);
+Route::put("/updates/{id}", [ClavierController::class , "update"]);
+Route::put("/updatess/{id}", [erancontroller::class , "update"]);
