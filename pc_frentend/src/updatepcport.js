@@ -15,7 +15,7 @@ const emptyPc = {
     discription:"",
     prix:"", 
     batries:"",
-    image:""
+    
 };
 
 // Build the image URL returned by Laravel
@@ -242,7 +242,7 @@ export default function UpdatePcpo() {
                             <label>Titre</label>
                             <input
                                 type="text"
-                                name="title"
+                                name="nom"
                                 value={pc.nom}
                                 onChange={handleChange}
                                 required
@@ -253,7 +253,7 @@ export default function UpdatePcpo() {
                             <label>Prix (DH)</label>
                             <input
                                 type="number"
-                                name="prise"
+                                name="prix"
                                 value={pc.prix}
                                 onChange={handleChange}
                                 required
@@ -308,7 +308,7 @@ export default function UpdatePcpo() {
                             <label>ROM</label>
                             <input
                                 type="text"
-                                name="rom"
+                                name="ssd"
                                 value={pc.ssd}
                                 onChange={handleChange}
                                 required
@@ -319,7 +319,7 @@ export default function UpdatePcpo() {
                             <label>ecran</label>
                             <input
                                 type="text"
-                                name="psu"
+                                name="ecran"
                                 value={pc.ecran}
                                 onChange={handleChange}
                                 required
@@ -330,7 +330,7 @@ export default function UpdatePcpo() {
                             <label>batries</label>
                             <input
                                 type="text"
-                                name="cartemere"
+                                name="batries"
                                 value={pc.batries}
                                 onChange={handleChange}
                                 required

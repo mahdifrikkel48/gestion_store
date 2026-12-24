@@ -1,24 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./Afficher.css";
 
 /* =====================================================
    CONFIGURATION
-   ===================================================== */
+===================================================== */
 
-// Adresse du serveur Laravel
-const API = "http://127.0.0.1:8000";
-
-// Numéro WhatsApp (format international : 212 + numéro sans le 0)
+const API = "";
 const WHATSAPP_NUMBER = "212711618798";
 
-// Villes proposées dans le formulaire de commande
 const CITIES = [
-    "Casablanca", "Rabat", "Marrakech", "Fès", "Tanger", "Agadir",
-    "Oujda", "Meknès", "Tétouan", "Kénitra", "Salé", "Nador", "Autre",
+    "Casablanca", "Rabat", "Marrakech", "Fès", "Tanger",
+    "Agadir", "Oujda", "Meknès", "Tétouan", "Kénitra",
+    "Salé", "Nador", "Autre",
 ];
 
-// Les catégories de produits.
-// "key" sert dans le CSS (data-cat="...") pour donner une couleur à chaque catégorie.
 const CATEGORIES = [
     { name: "PC fixe", key: "fixe" },
     { name: "PC portable", key: "portable" },
@@ -28,25 +24,24 @@ const CATEGORIES = [
     { name: "Accessoire", key: "accessoire" },
 ];
 
-// Retourne la clé CSS d'une catégorie (ex : "PC portable" -> "portable")
-const catKey = (name) => CATEGORIES.find((c) => c.name === name)?.key || "fixe";
+const catKey = (name) =>
+    CATEGORIES.find((c) => c.name === name)?.key || "fixe";
 
-// Image affichée quand un produit n'a pas de photo
 const PLACEHOLDER =
     "data:image/svg+xml;utf8," +
     encodeURIComponent(
         `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='100%' height='100%' fill='#ece6d8'/><text x='50%' y='50%' fill='#9b9482' font-family='Arial' font-size='20' text-anchor='middle'>Pas d'image</text></svg>`
     );
 
-// Formate un nombre : 12500 -> "12 500"
-const fmt = (n) => new Intl.NumberFormat("fr-FR").format(n);
+const fmt = (n) =>
+    new Intl.NumberFormat("fr-FR").format(n);
 
-// Détecte les PC "gamer" grâce au nom de la carte graphique
-const isGamer = (pc) => /rtx|gtx|radeon|rx\s?\d/i.test(pc.gpu || "");
+const isGamer = (pc) =>
+    /rtx|gtx|radeon|rx\s?\d/i.test(pc.gpu || "");
 
 /* =====================================================
-   PETITES ICÔNES (SVG simples, pas d'emoji)
-   ===================================================== */
+   ICONS
+===================================================== */
 
 const svgProps = {
     viewBox: "0 0 24 24",
@@ -78,7 +73,6 @@ const IconSun = () => (
     </svg>
 );
 
-// Le cœur : rempli quand le produit est en favoris (voir le CSS .heart.on)
 const IconHeart = () => (
     <svg {...svgProps} stroke="currentColor">
         <path d="M12 20.5S3.5 15.4 3.5 9.3A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.7c0 6.1-8.5 11.2-8.5 11.2z" />
@@ -87,15 +81,13 @@ const IconHeart = () => (
 
 /* =====================================================
    IMAGES
-   ===================================================== */
+===================================================== */
 
-// Vrai si le chemin est un fichier temporaire (ex : /tmp/phpXXXX) -> inutilisable
 const isTemporaryImagePath = (value) => {
     const path = String(value ?? "").trim().replace(/\\/g, "/");
     return /^\/?tmp\//i.test(path) || /^\/?var\/tmp\//i.test(path);
 };
 
-// Cherche la bonne valeur d'image dans l'objet reçu de Laravel
 const rawImage = (p) => {
     const fields = [
         p?.image_url,
@@ -106,17 +98,18 @@ const rawImage = (p) => {
     ];
 
     for (let img of fields) {
-        if (img === null || img === undefined || String(img).trim() === "") {
-            continue;
-        }
+        if (
+            img === null ||
+            img === undefined ||
+            String(img).trim() === ""
+        ) continue;
 
         if (Array.isArray(img)) img = img[0] || "";
 
-        // Cas où Laravel renvoie un tableau JSON sous forme de texte
         if (typeof img === "string" && img.trim().startsWith("[")) {
             try {
                 const parsed = JSON.parse(img);
-                img = Array.isArray(parsed) ? (parsed[0] || "") : img;
+                img = Array.isArray(parsed) ? parsed[0] || "" : img;
             } catch {
                 // Garder la valeur originale
             }
@@ -136,12 +129,11 @@ const rawImage = (p) => {
     return "";
 };
 
-// Construit la liste des adresses possibles de l'image (on teste dans l'ordre)
 const imageCandidates = (p) => {
     const raw = rawImage(p);
+
     if (!raw) return [];
 
-    // URL complète ou image en base64 : on l'utilise telle quelle
     if (/^(https?:)?\/\//i.test(raw) || raw.startsWith("data:")) {
         return [raw];
     }
@@ -163,7 +155,6 @@ const imageCandidates = (p) => {
 
     const candidates = [`${API}/storage/${clean}`];
 
-    // Si le nom ne contient pas de dossier, on essaie le dossier de la catégorie
     if (p?.category === "PC portable" && !clean.includes("/")) {
         candidates.push(`${API}/storage/pcportable/${clean}`);
     }
@@ -180,7 +171,6 @@ const imageCandidates = (p) => {
         candidates.push(`${API}/storage/clavier/${clean}`);
     }
 
-    // Accessoires (deux orthographes possibles du dossier)
     if (p?.category === "Accessoire" && !clean.includes("/")) {
         candidates.push(`${API}/storage/accessoire/${clean}`);
         candidates.push(`${API}/storage/accesiore/${clean}`);
@@ -189,7 +179,6 @@ const imageCandidates = (p) => {
     return [...new Set(candidates)];
 };
 
-// Composant image : essaie chaque adresse jusqu'à en trouver une qui marche
 function ProductImg({ product, alt = "", ...rest }) {
     const candidates = useMemo(
         () => imageCandidates(product),
@@ -199,15 +188,17 @@ function ProductImg({ product, alt = "", ...rest }) {
     const key = candidates.join("|");
     const [candidateIndex, setCandidateIndex] = useState(0);
 
-    // Quand le produit change, on recommence au premier essai
     useEffect(() => {
         setCandidateIndex(0);
     }, [key]);
 
     const failedAll =
-        candidates.length === 0 || candidateIndex >= candidates.length;
+        candidates.length === 0 ||
+        candidateIndex >= candidates.length;
 
-    const src = failedAll ? PLACEHOLDER : candidates[candidateIndex];
+    const src = failedAll
+        ? PLACEHOLDER
+        : candidates[candidateIndex];
 
     return (
         <img
@@ -230,20 +221,21 @@ function ProductImg({ product, alt = "", ...rest }) {
 }
 
 /* =====================================================
-   HELPERS CARTE BANCAIRE
-   ===================================================== */
+   CARD HELPERS
+===================================================== */
 
-// Ajoute un espace tous les 4 chiffres
 const formatCardNumber = (v) =>
-    v.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
+    v.replace(/\D/g, "").slice(0, 16)
+        .replace(/(.{4})/g, "$1 ")
+        .trim();
 
-// Format MM/AA
 const formatExpiry = (v) => {
     const d = v.replace(/\D/g, "").slice(0, 4);
-    return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    return d.length > 2
+        ? `${d.slice(0, 2)}/${d.slice(2)}`
+        : d;
 };
 
-// Algorithme de Luhn : vérifie qu'un numéro de carte est valide
 const luhn = (num) => {
     const digits = num.replace(/\D/g, "");
     if (digits.length < 13) return false;
@@ -266,7 +258,6 @@ const luhn = (num) => {
     return sum % 10 === 0;
 };
 
-// Devine le type de carte (Visa / Mastercard)
 const cardBrand = (num) => {
     const d = num.replace(/\D/g, "");
     if (/^4/.test(d)) return "VISA";
@@ -275,10 +266,9 @@ const cardBrand = (num) => {
 };
 
 /* =====================================================
-   HOOKS ET PETITS COMPOSANTS
-   ===================================================== */
+   PERSISTENT STATE
+===================================================== */
 
-// Comme useState, mais la valeur est sauvegardée dans le navigateur (localStorage)
 function usePersistentState(key, initial) {
     const [value, setValue] = useState(() => {
         try {
@@ -300,7 +290,6 @@ function usePersistentState(key, initial) {
     return [value, setValue];
 }
 
-// Un champ de formulaire avec son label et son message d'erreur
 function Field({ label, error, children }) {
     return (
         <label className={`field ${error ? "has-error" : ""}`}>
@@ -311,7 +300,28 @@ function Field({ label, error, children }) {
     );
 }
 
-// Les arguments de vente (section "Pourquoi nous")
+const Palm = ({ className }) => (
+    <svg className={className} viewBox="0 0 220 420" aria-hidden="true">
+        <path d="M104 420 C112 320 100 230 118 150 L126 152 C112 236 126 326 128 420 Z" />
+        <path d="M122 150 C80 96 30 100 0 140 C44 118 86 128 122 150 Z" />
+        <path d="M122 150 C100 84 56 52 12 62 C60 78 94 108 122 150 Z" />
+        <path d="M122 150 C128 80 118 30 84 0 C98 46 104 100 122 150 Z" />
+        <path d="M122 150 C150 90 190 60 220 70 C186 92 154 118 122 150 Z" />
+        <path d="M122 150 C160 118 206 120 220 156 C184 140 152 142 122 150 Z" />
+        <path d="M122 150 C140 190 116 214 96 226 C112 200 112 176 122 150 Z" />
+    </svg>
+);
+
+const TICKER = [
+    "PC gamer",
+    "Écrans",
+    "Claviers mécaniques",
+    "Souris RGB",
+    "Accessoires",
+    "Livraison partout au Maroc",
+    "Paiement à la livraison",
+];
+
 const FEATURES = [
     { icon: "01", title: "Livraison rapide", text: "Partout au Maroc" },
     { icon: "02", title: "Paiement flexible", text: "Carte ou à la livraison" },
@@ -335,39 +345,35 @@ const EMPTY_CARD = {
 };
 
 /* =====================================================
-   PAGE HOME
-   ===================================================== */
+   HOME
+===================================================== */
 
 export default function Home() {
-    // Tous les produits + état du chargement
     const [info, setInfo] = useState([]);
-    const [status, setStatus] = useState("loading"); // loading | ok | error
+    const [status, setStatus] = useState("loading");
 
-    // Filtres
     const [search, setSearch] = useState("");
-    const [cat, setCat] = useState("all"); // catégorie choisie
+    const [cat, setCat] = useState("all");
     const [ram, setRam] = useState("all");
     const [sort, setSort] = useState("default");
     const [onlyFavs, setOnlyFavs] = useState(false);
     const [maxPrice, setMaxPrice] = useState(null);
 
-    // Données sauvegardées dans le navigateur
     const [favs, setFavs] = usePersistentState("shop_favs", []);
     const [cart, setCart] = usePersistentState("shop_cart", {});
-    const [theme, setTheme] = usePersistentState("shop_theme", "light");
+    const [theme, setTheme] = usePersistentState("shop_theme", "dark");
 
-    // Interface
-    const [drawer, setDrawer] = useState(false); // panier ouvert ?
-    const [selected, setSelected] = useState(null); // produit en aperçu rapide
+    const shopRef = useRef(null);
+
+    const [drawer, setDrawer] = useState(false);
+    const [selected, setSelected] = useState(null);
     const [toast, setToast] = useState("");
     const [bump, setBump] = useState(0);
     const [showTop, setShowTop] = useState(false);
 
-    /* ----- Commande (checkout) ----- */
-
     const [checkout, setCheckout] = useState(false);
     const [form, setForm] = useState(EMPTY_FORM);
-    const [pay, setPay] = useState("cash"); // cash | card
+    const [pay, setPay] = useState("cash");
     const [card, setCard] = useState(EMPTY_CARD);
     const [flipped, setFlipped] = useState(false);
     const [errors, setErrors] = useState({});
@@ -376,210 +382,209 @@ export default function Home() {
     const [done, setDone] = useState(null);
 
     /* =====================================================
-       CHARGEMENT DE TOUS LES PRODUITS
-       ===================================================== */
+       LOAD PRODUCTS
+    ===================================================== */
 
-    const load = () => {
+    const load = async () => {
         setStatus("loading");
 
-        Promise.all([
-            // PC fixes
-            fetch(`${API}/api/homme`, {
-                headers: { Accept: "application/json" },
-            }).then((res) => {
-                if (!res.ok) {
-                    throw new Error("Erreur PC fixe : HTTP " + res.status);
-                }
-                return res.json();
-            }),
+        try {
+            const endpoints = [
+                { url: "/api/homme", name: "PC fixe" },
+                { url: "/api/addpcpo", name: "PC portable" },
+                { url: "/api/ecran", name: "Écran" },
+                { url: "/api/souri", name: "Souris" },
+                { url: "/api/add", name: "Clavier" },
+                { url: "/api/af", name: "Accessoire" },
+            ];
 
-            // PC portables
-            fetch(`${API}/api/addpcpo`, {
-                headers: { Accept: "application/json" },
-            }).then((res) => {
-                if (!res.ok) {
-                    throw new Error("Erreur PC portable : HTTP " + res.status);
-                }
-                return res.json();
-            }),
+            const results = await Promise.all(
+                endpoints.map(async (endpoint) => {
+                    const res = await fetch(`${API}${endpoint.url}`, {
+                        headers: { Accept: "application/json" },
+                    });
 
-            // Écrans
-            fetch(`${API}/api/ecran`, {
-                headers: { Accept: "application/json" },
-            }).then((res) => {
-                if (!res.ok) {
-                    throw new Error("Erreur écran : HTTP " + res.status);
-                }
-                return res.json();
-            }),
-
-            // Souris
-            fetch(`${API}/api/souri`, {
-                headers: { Accept: "application/json" },
-            }).then((res) => {
-                if (!res.ok) {
-                    throw new Error("Erreur souris : HTTP " + res.status);
-                }
-                return res.json();
-            }),
-
-            // Claviers
-            fetch(`${API}/api/add`, {
-                headers: { Accept: "application/json" },
-            }).then((res) => {
-                if (!res.ok) {
-                    throw new Error("Erreur clavier : HTTP " + res.status);
-                }
-                return res.json();
-            }),
-
-            // Accessoires
-            fetch(`${API}/api/af`, {
-                headers: { Accept: "application/json" },
-            }).then((res) => {
-                if (!res.ok) {
-                    throw new Error("Erreur accessoire : HTTP " + res.status);
-                }
-                return res.json();
-            }),
-        ])
-            .then(([homme, pcportable, ecrans, sourisData, claviers, accessoiresData]) => {
-
-                // On met tous les produits au même format pour les afficher pareil.
-                // L'id est préfixé (fixe-1, portable-1...) pour éviter les doublons.
-
-                // PC fixes
-                const pcFixes = (Array.isArray(homme) ? homme : []).map((item) => ({
-                    ...item,
-                    id: `fixe-${item.id}`,
-                    originalId: item.id,
-                    category: "PC fixe",
-                    title: item.title || item.nom || "PC fixe",
-                    prise: Number(item.prise ?? item.prix) || 0,
-                    rom: item.rom || item.ssd || "",
-                    discription: item.discription || item.description || "",
-                    image: rawImage(item),
-                }));
-
-                // PC portables
-                const pcPortables = (Array.isArray(pcportable) ? pcportable : []).map((item) => ({
-                    ...item,
-                    id: `portable-${item.id}`,
-                    originalId: item.id,
-                    category: "PC portable",
-                    title: item.nom || item.title || "PC portable",
-                    prise: Number(item.prix ?? item.prise) || 0,
-                    rom: item.ssd || item.rom || "",
-                    discription: item.discription || item.description || "",
-                    cpu: item.cpu || "",
-                    gpu: item.gpu || "",
-                    ram: item.ram || "",
-                    ecran: item.ecran || "",
-                    batries: item.batries || "",
-                    image: rawImage(item),
-                }));
-
-                // Écrans
-                const ecranProduits = (Array.isArray(ecrans) ? ecrans : []).map((item) => ({
-                    ...item,
-                    id: `ecran-${item.id}`,
-                    originalId: item.id,
-                    category: "Écran",
-                    title: `${item.marque || "Écran"} ${item.model || ""}`.trim(),
-                    prise: Number(item.prix ?? item.prise) || 0,
-                    resolution: item.resolution || "",
-                    taille: item.taille || "",
-                    type: item.type || "",
-                    marque: item.marque || "",
-                    model: item.model || "",
-                    image: rawImage(item),
-                }));
-
-                // Souris
-                const sourisProduits = (Array.isArray(sourisData) ? sourisData : []).map((item) => ({
-                    ...item,
-                    id: `souris-${item.id}`,
-                    originalId: item.id,
-                    category: "Souris",
-                    title: item.titre || item.title || item.nom || item.name || "Souris",
-                    prise: Number(item.prix ?? item.prise) || 0,
-                    type: item.type || "",
-                    marque: item.marque || "",
-                    model: item.model || "",
-                    connection: item.connection || "",
-                    rgb: item.rgb || "",
-                    discription: item.discription || item.description || "",
-                    image: rawImage(item),
-                }));
-
-                // Claviers
-                const clavierProduits = (Array.isArray(claviers) ? claviers : []).map((item) => ({
-                    ...item,
-                    id: `clavier-${item.id}`,
-                    originalId: item.id,
-                    category: "Clavier",
-                    title: item.titre || item.title || item.nom || "Clavier",
-                    prise: Number(item.prix ?? item.prise) || 0,
-                    type: item.type || "",
-                    taille: item.taille || "",
-                    switche: item.switch || item.switche || "",
-                    rgb: item.rgb || "",
-                    connection: item.connection || "",
-                    discription: item.discription || item.description || "",
-                    image: rawImage(item),
-                }));
-
-                // Accessoires
-                const accessoiresProduits = (Array.isArray(accessoiresData) ? accessoiresData : []).map((item) => ({
-                    ...item,
-                    id: `accessoire-${item.id}`,
-                    originalId: item.id,
-                    category: "Accessoire",
-                    title: item.name || "Accessoire",
-                    prise: Number(item.prix) || 0,
-                    description: item.description || "",
-                    discription: item.description || "",
-                    image: rawImage(item),
-                }));
-
-                // Prévenir dans la console si un PC portable n'a pas d'image
-                pcPortables.forEach((item) => {
-                    if (!item.image) {
-                        console.warn(
-                            `Image manquante pour "${item.title}" (ID ${item.originalId}).`,
-                            item.image_url || item.image
+                    if (!res.ok) {
+                        throw new Error(
+                            `Erreur ${endpoint.name} : HTTP ${res.status}`
                         );
                     }
-                });
 
-                // Tous les produits dans une seule liste
-                setInfo([
-                    ...pcFixes,
-                    ...pcPortables,
-                    ...ecranProduits,
-                    ...sourisProduits,
-                    ...clavierProduits,
-                    ...accessoiresProduits,
-                ]);
+                    const data = await res.json();
 
-                setStatus("ok");
-            })
-            .catch((err) => {
-                console.error("Erreur chargement produits :", err);
-                setStatus("error");
-            });
+                    if (!Array.isArray(data)) {
+                        throw new Error(
+                            `Réponse invalide pour ${endpoint.name}`
+                        );
+                    }
+
+                    return data;
+                })
+            );
+
+            const [
+                homme,
+                pcportable,
+                ecrans,
+                sourisData,
+                claviers,
+                accessoiresData,
+            ] = results;
+
+            const pcFixes = homme.map((item) => ({
+                ...item,
+                id: `fixe-${item.id}`,
+                originalId: item.id,
+                category: "PC fixe",
+                title: item.title || item.nom || "PC fixe",
+                prise: Number(item.prise ?? item.prix) || 0,
+                rom: item.rom || item.ssd || "",
+                discription: item.discription || item.description || "",
+                image: rawImage(item),
+            }));
+
+            const pcPortables = pcportable.map((item) => ({
+                ...item,
+                id: `portable-${item.id}`,
+                originalId: item.id,
+                category: "PC portable",
+                title: item.nom || item.title || "PC portable",
+                prise: Number(item.prix ?? item.prise) || 0,
+                rom: item.ssd || item.rom || "",
+                discription: item.discription || item.description || "",
+                cpu: item.cpu || "",
+                gpu: item.gpu || "",
+                ram: item.ram || "",
+                ecran: item.ecran || "",
+                batries: item.batries || "",
+                image: rawImage(item),
+            }));
+
+            const ecranProduits = ecrans.map((item) => ({
+                ...item,
+                id: `ecran-${item.id}`,
+                originalId: item.id,
+                category: "Écran",
+                title: `${item.marque || "Écran"} ${item.model || ""}`.trim(),
+                prise: Number(item.prix ?? item.prise) || 0,
+                resolution: item.resolution || "",
+                taille: item.taille || "",
+                type: item.type || "",
+                marque: item.marque || "",
+                model: item.model || "",
+                image: rawImage(item),
+            }));
+
+            const sourisProduits = sourisData.map((item) => ({
+                ...item,
+                id: `souris-${item.id}`,
+                originalId: item.id,
+                category: "Souris",
+                title: item.titre || item.title || item.nom || item.name || "Souris",
+                prise: Number(item.prix ?? item.prise) || 0,
+                type: item.type || "",
+                marque: item.marque || "",
+                model: item.model || "",
+                connection: item.connection || "",
+                rgb: item.rgb || "",
+                discription: item.discription || item.description || "",
+                image: rawImage(item),
+            }));
+
+            const clavierProduits = claviers.map((item) => ({
+                ...item,
+                id: `clavier-${item.id}`,
+                originalId: item.id,
+                category: "Clavier",
+                title: item.titre || item.title || item.nom || "Clavier",
+                prise: Number(item.prix ?? item.prise) || 0,
+                type: item.type || "",
+                taille: item.taille || "",
+                switche: item.switch || item.switche || "",
+                rgb: item.rgb || "",
+                connection: item.connection || "",
+                discription: item.discription || item.description || "",
+                image: rawImage(item),
+            }));
+
+            const accessoiresProduits = accessoiresData.map((item) => ({
+                ...item,
+                id: `accessoire-${item.id}`,
+                originalId: item.id,
+                category: "Accessoire",
+                title: item.name || item.nom || "Accessoire",
+                prise: Number(item.prix ?? item.prise) || 0,
+                description: item.description || item.discription || "",
+                discription: item.description || item.discription || "",
+                image: rawImage(item),
+            }));
+
+            setInfo([
+                ...pcFixes,
+                ...pcPortables,
+                ...ecranProduits,
+                ...sourisProduits,
+                ...clavierProduits,
+                ...accessoiresProduits,
+            ]);
+
+            setStatus("ok");
+        } catch (err) {
+            console.error("Erreur chargement produits :", err);
+            setStatus("error");
+        }
     };
 
-    // On charge les produits une seule fois au démarrage
     useEffect(() => {
         load();
     }, []);
 
     /* =====================================================
-       EFFETS
-       ===================================================== */
+       SCROLL REVEAL ANIMATION
+    ===================================================== */
 
-    // Fait disparaître le message (toast) après 2,2 secondes
+    useEffect(() => {
+        if (!("IntersectionObserver" in window)) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -35px 0px",
+            }
+        );
+
+        const elements = document.querySelectorAll(
+            ".product, .feature, .section-head"
+        );
+
+        elements.forEach((element, index) => {
+            element.classList.add("js-revealed");
+            element.style.setProperty(
+                "--reveal-delay",
+                `${(index % 6) * 65}ms`
+            );
+            observer.observe(element);
+        });
+
+        return () => observer.disconnect();
+    }, [status, info.length, listLengthPlaceholder()]);
+
+    function listLengthPlaceholder() {
+        return info.length;
+    }
+
+    /* =====================================================
+       EFFECTS
+    ===================================================== */
+
     useEffect(() => {
         if (!toast) return;
 
@@ -587,7 +592,6 @@ export default function Home() {
         return () => clearTimeout(t);
     }, [toast]);
 
-    // Bloque le défilement de la page quand un panneau est ouvert
     useEffect(() => {
         document.body.style.overflow =
             drawer || selected || checkout ? "hidden" : "";
@@ -597,7 +601,6 @@ export default function Home() {
         };
     }, [drawer, selected, checkout]);
 
-    // Touche Échap pour tout fermer + bouton "remonter" après 500px de scroll
     useEffect(() => {
         const onKey = (e) => {
             if (e.key === "Escape") {
@@ -608,7 +611,14 @@ export default function Home() {
             }
         };
 
-        const onScroll = () => setShowTop(window.scrollY > 500);
+        const onScroll = () => {
+            setShowTop(window.scrollY > 500);
+
+            shopRef.current?.style.setProperty(
+                "--sy",
+                String(Math.min(window.scrollY, 900))
+            );
+        };
 
         window.addEventListener("keydown", onKey);
         window.addEventListener("scroll", onScroll);
@@ -617,22 +627,20 @@ export default function Home() {
             window.removeEventListener("keydown", onKey);
             window.removeEventListener("scroll", onScroll);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sending]);
 
     /* =====================================================
        ACTIONS
-       ===================================================== */
+    ===================================================== */
 
-    // Ajoute ou retire un produit des favoris
-    const toggleFav = (id) =>
+    const toggleFav = (id) => {
         setFavs((f) =>
             f.includes(id)
                 ? f.filter((x) => x !== id)
                 : [...f, id]
         );
+    };
 
-    // Ajoute un produit au panier (+1)
     const addToCart = (pc) => {
         setCart((c) => ({
             ...c,
@@ -643,18 +651,16 @@ export default function Home() {
         setToast(`✓ ${pc.title} ajouté au panier`);
     };
 
-    // "Acheter maintenant" : ajoute au panier puis ouvre la commande
     const buyNow = (pc) => {
         setCart((c) => ({
             ...c,
-            [pc.id]: c[pc.id] || 1,
+            [pc.id]: Math.max(c[pc.id] || 0, 1),
         }));
 
         setSelected(null);
         openCheckout();
     };
 
-    // Change la quantité d'un produit (retire-le si la quantité tombe à 0)
     const changeQty = (id, delta) =>
         setCart((c) => {
             const q = (c[id] || 0) + delta;
@@ -681,37 +687,34 @@ export default function Home() {
         if (done) setDone(null);
     };
 
-    // Choisir une catégorie : on remet aussi le filtre RAM à zéro
     const chooseCat = (name) => {
         setCat(name);
         setRam("all");
     };
 
     /* =====================================================
-       DONNÉES DÉRIVÉES (calculées à partir des produits)
-       ===================================================== */
+       DERIVED DATA
+    ===================================================== */
 
-    // Nombre de produits par catégorie (affiché sur les boutons de filtre)
     const counts = useMemo(() => {
         const c = {};
+
         info.forEach((p) => {
             c[p.category] = (c[p.category] || 0) + 1;
         });
+
         return c;
     }, [info]);
 
-    // Valeurs de RAM disponibles (uniquement pour les PC)
     const ramOptions = useMemo(
         () => [...new Set(info.map((p) => p.ram).filter(Boolean))],
         [info]
     );
 
-    // Les filtres RAM n'ont de sens que pour les PC
     const showRamChips =
         ramOptions.length > 0 &&
         (cat === "all" || cat === "PC fixe" || cat === "PC portable");
 
-    // Prix minimum et maximum
     const [minP, maxP] = useMemo(() => {
         const prices = info.map((p) => Number(p.prise) || 0);
 
@@ -725,12 +728,10 @@ export default function Home() {
 
     const priceLimit = maxPrice ?? maxP;
 
-    // Liste finale : recherche + filtres + tri
     const list = useMemo(() => {
         const q = search.trim().toLowerCase();
 
         let out = info.filter((p) => {
-            // Texte dans lequel on cherche le mot tapé
             const text = `
                 ${p.title}
                 ${p.category}
@@ -748,6 +749,7 @@ export default function Home() {
                 ${p.rgb}
                 ${p.connection}
                 ${p.description}
+                ${p.discription}
             `.toLowerCase();
 
             return (
@@ -768,9 +770,11 @@ export default function Home() {
         }
 
         return out;
-    }, [info, search, cat, ram, sort, onlyFavs, favs, priceLimit]);
+    }, [
+        info, search, cat, ram, sort,
+        onlyFavs, favs, priceLimit,
+    ]);
 
-    // Produits du panier avec leur quantité
     const cartItems = useMemo(
         () =>
             info
@@ -802,10 +806,9 @@ export default function Home() {
     };
 
     /* =====================================================
-       VALIDATION + ENVOI DE LA COMMANDE
-       ===================================================== */
+       VALIDATION
+    ===================================================== */
 
-    // Vérifie le formulaire et retourne la liste des erreurs
     const validate = () => {
         const e = {};
 
@@ -813,7 +816,9 @@ export default function Home() {
             e.name = "Entre ton nom complet";
         }
 
-        if (!/^(0|\+?212)[5-7]\d{8}$/.test(form.phone.replace(/[\s.-]/g, ""))) {
+        if (!/^(0|\+?212)[5-7]\d{8}$/.test(
+            form.phone.replace(/[\s.-]/g, "")
+        )) {
             e.phone = "Numéro invalide (ex : 06 12 34 56 78)";
         }
 
@@ -825,7 +830,6 @@ export default function Home() {
             e.address = "Adresse trop courte";
         }
 
-        // Vérifications de la carte, seulement si on paie par carte
         if (pay === "card") {
             if (!luhn(card.number)) {
                 e.number = "Numéro de carte invalide";
@@ -860,7 +864,10 @@ export default function Home() {
         return e;
     };
 
-    // Envoie la commande au serveur Laravel
+    /* =====================================================
+       SUBMIT ORDER
+    ===================================================== */
+
     const submitOrder = async (ev) => {
         ev.preventDefault();
 
@@ -872,7 +879,6 @@ export default function Home() {
         setSending(true);
         setSubmitError("");
 
-        // Ne jamais envoyer le numéro complet ou le CVC au serveur.
         const payload = {
             customer: {
                 name: form.name.trim(),
@@ -916,7 +922,6 @@ export default function Home() {
                 );
             }
 
-            // Succès : on affiche l'écran de confirmation et on vide tout
             setDone({
                 ref:
                     data.reference ||
@@ -941,7 +946,6 @@ export default function Home() {
         }
     };
 
-    // Raccourci pour modifier un champ du formulaire
     const setF = (k) => (e) =>
         setForm((f) => ({
             ...f,
@@ -949,64 +953,65 @@ export default function Home() {
         }));
 
     /* =====================================================
-       AFFICHAGE DES CARACTÉRISTIQUES
-       (change selon la catégorie du produit)
-       ===================================================== */
+       PRODUCT SPECS
+    ===================================================== */
 
     const renderSpecs = (pc, big = false) => {
         const specsClass = big ? "specs big" : "specs";
 
+        const rows = {
+            "Écran": [
+                ["Résolution", pc.resolution],
+                ["Taille", pc.taille],
+                ["Type", pc.type],
+                ["Marque", pc.marque],
+                ["Modèle", pc.model],
+            ],
+            "Clavier": [
+                ["Type", pc.type],
+                ["Taille", pc.taille],
+                ["Switch", pc.switche],
+                ["RGB", pc.rgb],
+                ["Connexion", pc.connection],
+            ],
+            "Accessoire": [
+                ["Nom", pc.title],
+                ["Description", pc.description],
+            ],
+            "Souris": [
+                ["Type", pc.type],
+                ["Marque", pc.marque],
+                ["Modèle", pc.model],
+                ["Connexion", pc.connection],
+                ["RGB", pc.rgb],
+            ],
+        };
+
+        const specs = rows[pc.category] || [
+            ["CPU", pc.cpu],
+            ["GPU", pc.gpu],
+            ["RAM", pc.ram],
+            ["SSD", pc.rom],
+        ];
+
         return (
             <ul className={specsClass}>
-                {pc.category === "Écran" ? (
-                    <>
-                        <li><b>Résolution</b> <span>{pc.resolution}</span></li>
-                        <li><b>Taille</b> <span>{pc.taille}</span></li>
-                        <li><b>Type</b> <span>{pc.type}</span></li>
-                        <li><b>Marque</b> <span>{pc.marque}</span></li>
-                        <li><b>Modèle</b> <span>{pc.model}</span></li>
-                    </>
-                ) : pc.category === "Clavier" ? (
-                    <>
-                        <li><b>Type</b> <span>{pc.type}</span></li>
-                        <li><b>Taille</b> <span>{pc.taille}</span></li>
-                        <li><b>Switch</b> <span>{pc.switche}</span></li>
-                        <li><b>RGB</b> <span>{pc.rgb}</span></li>
-                        <li><b>Connexion</b> <span>{pc.connection}</span></li>
-                    </>
-                ) : pc.category === "Accessoire" ? (
-                    <>
-                        <li><b>Nom</b> <span>{pc.title}</span></li>
-                        <li><b>Description</b> <span>{pc.description}</span></li>
-                    </>
-                ) : pc.category === "Souris" ? (
-                    <>
-                        <li><b>Type</b> <span>{pc.type}</span></li>
-                        <li><b>Marque</b> <span>{pc.marque}</span></li>
-                        <li><b>Modèle</b> <span>{pc.model}</span></li>
-                        <li><b>Connexion</b> <span>{pc.connection}</span></li>
-                        <li><b>RGB</b> <span>{pc.rgb}</span></li>
-                    </>
-                ) : (
-                    <>
-                        <li><b>CPU</b> <span>{pc.cpu}</span></li>
-                        <li><b>GPU</b> <span>{pc.gpu}</span></li>
-                        <li><b>RAM</b> <span>{pc.ram}</span></li>
-                        <li><b>SSD</b> <span>{pc.rom}</span></li>
-                    </>
-                )}
+                {specs.map(([label, value]) => (
+                    <li key={label}>
+                        <b>{label}</b>
+                        <span>{value || "—"}</span>
+                    </li>
+                ))}
             </ul>
         );
     };
 
     /* =====================================================
-       RENDU
-       ===================================================== */
+       RENDER
+    ===================================================== */
 
     return (
-        <div className="shop" data-theme={theme}>
-
-            {/* ===== Barre du haut ===== */}
+        <div className="shop" data-theme={theme} ref={shopRef}>
 
             <header className="topbar">
                 <a className="logo" href="#top">
@@ -1021,7 +1026,6 @@ export default function Home() {
                 </nav>
 
                 <div className="top-actions">
-                    {/* Bouton clair / sombre */}
                     <button
                         type="button"
                         className="icon-btn"
@@ -1036,7 +1040,6 @@ export default function Home() {
                         {theme === "light" ? <IconMoon /> : <IconSun />}
                     </button>
 
-                    {/* Bouton panier avec le nombre d'articles */}
                     <button
                         type="button"
                         className="icon-btn cart-btn"
@@ -1054,9 +1057,75 @@ export default function Home() {
                 </div>
             </header>
 
-            {/* ===== Recherche et filtres ===== */}
+            <section className="hero" id="top">
+                <div className="hero-sky" aria-hidden="true">
+                    <span className="hero-sun" />
+                    <Palm className="palms palms-left" />
+                    <Palm className="palms palms-right" />
+                </div>
+
+                <div className="hero-content">
+                    <p className="hero-kicker">Collection 2026</p>
+
+                    <h1>
+                        <span>Le matériel</span>
+                        <span className="hot">qui change</span>
+                        <span>tout.</span>
+                    </h1>
+
+                    <p className="hero-sub">
+                        PC fixes, portables, écrans, claviers et souris.
+                        Livraison partout au Maroc, paiement à la livraison
+                        ou par carte.
+                    </p>
+
+                    <div className="hero-btns">
+                        <a className="btn-primary" href="#boutique">
+                            Voir la boutique
+                        </a>
+
+                        <a className="btn-ghost" href="#pourquoi">
+                            Pourquoi nous
+                        </a>
+                    </div>
+
+                    {status === "ok" && (
+                        <div className="hero-stats">
+                            <div>
+                                <b>{info.length}</b>
+                                <span>produits</span>
+                            </div>
+
+                            <div>
+                                <b>{CATEGORIES.length}</b>
+                                <span>catégories</span>
+                            </div>
+
+                            <div>
+                                <b>{fmt(minP)} DH</b>
+                                <span>à partir de</span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            <div className="ticker" aria-hidden="treu">
+                <div className="ticker-track">
+                    {[...TICKER, ...TICKER].map((t, i) => (
+                        <span key={i}>{t}</span>
+                    ))}
+                </div>
+            </div>
 
             <section className="toolbar" id="boutique">
+                <div className="section-head">
+                    <h2>
+                        Toute la <em>boutique</em>
+                    </h2>
+                    <p>Cherche, filtre par catégorie, compare et commande.</p>
+                </div>
+
                 <input
                     className="search"
                     type="search"
@@ -1065,7 +1134,6 @@ export default function Home() {
                     onChange={(e) => setSearch(e.target.value)}
                 />
 
-                {/* Filtres par catégorie : chaque bouton a sa couleur */}
                 <div className="chips cats">
                     <button
                         type="button"
@@ -1084,12 +1152,13 @@ export default function Home() {
                             onClick={() => chooseCat(c.name)}
                         >
                             {c.name}
-                            <span className="count">{counts[c.name] || 0}</span>
+                            <span className="count">
+                                {counts[c.name] || 0}
+                            </span>
                         </button>
                     ))}
                 </div>
 
-                {/* Filtres RAM (seulement pour les PC) */}
                 {showRamChips && (
                     <div className="chips">
                         <button
@@ -1135,7 +1204,8 @@ export default function Home() {
                     <p className="result-count">
                         {list.length} résultat{list.length > 1 ? "s" : ""}
 
-                        {(search || cat !== "all" || ram !== "all" || onlyFavs || maxPrice !== null) && (
+                        {(search || cat !== "all" || ram !== "all" ||
+                            onlyFavs || maxPrice !== null) && (
                             <button
                                 type="button"
                                 className="link-btn"
@@ -1148,10 +1218,7 @@ export default function Home() {
                 )}
             </section>
 
-            {/* ===== Liste des produits ===== */}
-
             <main className="grid">
-                {/* Pendant le chargement : cartes grises animées */}
                 {status === "loading" &&
                     Array.from({ length: 8 }).map((_, i) => (
                         <div className="product skeleton" key={i}>
@@ -1162,7 +1229,6 @@ export default function Home() {
                         </div>
                     ))}
 
-                {/* Erreur de chargement */}
                 {status === "error" && (
                     <div className="state-box">
                         <div className="state-mark">×</div>
@@ -1174,7 +1240,6 @@ export default function Home() {
                     </div>
                 )}
 
-                {/* Aucun résultat */}
                 {status === "ok" && list.length === 0 && (
                     <div className="state-box">
                         <div className="state-mark">?</div>
@@ -1186,7 +1251,6 @@ export default function Home() {
                     </div>
                 )}
 
-                {/* Les cartes produits */}
                 {status === "ok" &&
                     list.map((pc, i) => {
                         const fav = favs.includes(pc.id);
@@ -1199,9 +1263,9 @@ export default function Home() {
                                 data-cat={catKey(pc.category)}
                                 style={{
                                     animationDelay: `${Math.min(i, 10) * 60}ms`,
+                                    "--reveal-delay": `${(i % 6) * 65}ms`,
                                 }}
                             >
-                                {/* Image (clic = aperçu rapide) */}
                                 <div
                                     className="product-media"
                                     onClick={() => setSelected(pc)}
@@ -1222,7 +1286,6 @@ export default function Home() {
 
                                     <button
                                         type="button"
-                                        key={fav ? "on" : "off"}
                                         className={`heart ${fav ? "on" : ""}`}
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -1234,9 +1297,10 @@ export default function Home() {
                                     </button>
                                 </div>
 
-                                {/* Texte de la carte */}
                                 <div className="product-body">
-                                    <span className="cat-tag">{pc.category}</span>
+                                    <span className="cat-tag">
+                                        {pc.category}
+                                    </span>
 
                                     <h2>{pc.title}</h2>
 
@@ -1263,8 +1327,6 @@ export default function Home() {
                     })}
             </main>
 
-            {/* ===== Pourquoi nous ===== */}
-
             <section className="features" id="pourquoi">
                 <h2>Pourquoi choisir Ma Boutique ?</h2>
 
@@ -1273,7 +1335,10 @@ export default function Home() {
                         <div
                             className="feature"
                             key={f.title}
-                            style={{ animationDelay: `${i * 90}ms` }}
+                            style={{
+                                animationDelay: `${i * 90}ms`,
+                                "--reveal-delay": `${i * 90}ms`,
+                            }}
                         >
                             <span className="feature-icon">{f.icon}</span>
                             <h3>{f.title}</h3>
@@ -1282,8 +1347,6 @@ export default function Home() {
                     ))}
                 </div>
             </section>
-
-            {/* ===== Pied de page ===== */}
 
             <footer className="footer" id="contact">
                 <p>
@@ -1298,8 +1361,6 @@ export default function Home() {
                     Une question ? Contacte-nous sur WhatsApp
                 </a>
             </footer>
-
-            {/* ===== Boutons flottants ===== */}
 
             <a
                 className="float-wa"
@@ -1324,8 +1385,6 @@ export default function Home() {
             >
                 ↑
             </button>
-
-            {/* ===== Aperçu rapide (fenêtre produit) ===== */}
 
             {selected && (
                 <div
@@ -1353,10 +1412,14 @@ export default function Home() {
 
                         <div className="modal-info">
                             <div className="tags">
-                                <span className="cat-tag">{selected.category}</span>
+                                <span className="cat-tag">
+                                    {selected.category}
+                                </span>
 
                                 {isGamer(selected) && (
-                                    <span className="badge static">Gamer</span>
+                                    <span className="badge static">
+                                        Gamer
+                                    </span>
                                 )}
                             </div>
 
@@ -1389,8 +1452,6 @@ export default function Home() {
                     </div>
                 </div>
             )}
-
-            {/* ===== Panier (tiroir à droite) ===== */}
 
             <div
                 className={`overlay ${drawer ? "open" : ""}`}
@@ -1482,8 +1543,6 @@ export default function Home() {
                 )}
             </aside>
 
-            {/* ===== Commande (checkout) ===== */}
-
             {checkout && (
                 <div
                     className="modal-wrap"
@@ -1504,7 +1563,6 @@ export default function Home() {
                         </button>
 
                         {done ? (
-                            /* ---- Écran de confirmation ---- */
                             <div className="success">
                                 <div className="check">
                                     <svg viewBox="0 0 52 52">
@@ -1539,14 +1597,11 @@ export default function Home() {
                                 </button>
                             </div>
                         ) : (
-                            /* ---- Formulaire de commande ---- */
                             <form
                                 className="checkout-grid"
                                 onSubmit={submitOrder}
                                 noValidate
                             >
-                                {/* Colonne gauche : informations + paiement */}
-
                                 <div className="checkout-main">
                                     <h2>Finaliser ma commande</h2>
 
@@ -1593,7 +1648,7 @@ export default function Home() {
                                                 </option>
 
                                                 {CITIES.map((c) => (
-                                                    <option key={c}>
+                                                    <option key={c} value={c}>
                                                         {c}
                                                     </option>
                                                 ))}
@@ -1652,10 +1707,8 @@ export default function Home() {
                                         </button>
                                     </div>
 
-                                    {/* Formulaire carte : visible seulement si "Carte bancaire" */}
                                     {pay === "card" && (
                                         <div className="card-zone">
-                                            {/* Aperçu de la carte (se retourne sur le CVC) */}
                                             <div
                                                 className={`credit-card ${flipped ? "flipped" : ""}`}
                                             >
@@ -1784,17 +1837,12 @@ export default function Home() {
                                     )}
                                 </div>
 
-                                {/* Colonne droite : récapitulatif */}
-
                                 <aside className="checkout-side">
                                     <h3>Récapitulatif</h3>
 
                                     <div className="mini-list">
                                         {cartItems.map((p) => (
-                                            <div
-                                                className="mini-row"
-                                                key={p.id}
-                                            >
+                                            <div className="mini-row" key={p.id}>
                                                 <ProductImg product={p} alt="" />
 
                                                 <div>
@@ -1855,8 +1903,6 @@ export default function Home() {
                     </div>
                 </div>
             )}
-
-            {/* ===== Petit message en bas (toast) ===== */}
 
             <div className={`toast ${toast ? "show" : ""}`}>
                 {toast}

@@ -1,71 +1,107 @@
-/* =====================================================
-   MA BOUTIQUE : style "papier & encre"
+/* /* =====================================================
+   MA BOUTIQUE : ambiance "Vice" (coucher de soleil néon)
    -----------------------------------------------------
-   Idée du design :
-   - fond couleur papier, texte noir encre
-   - bordures franches et ombres "décalées" (comme un sticker)
-   - une couleur par catégorie de produit
-   - pas de dégradés, pas de verre flou, pas de néon
+   Inspiration : le côté cinéma / été / néon des sites de
+   jeux vidéo modernes (grands titres, ciel rose-orange,
+   palmiers, bande défilante). Aucun logo ni visuel officiel
+   n'est utilisé : tout est dessiné en CSS / SVG.
+
+   Deux thèmes :
+   - "dark"  (par défaut) = Vice night
+   - "light"               = Vice day
+
+   Sommaire :
+    1. Couleurs et variables
+    2. Base
+    3. Barre du haut
+    4. Hero (ciel, soleil, palmiers)
+    5. Bande défilante
+    6. Recherche et filtres
+    7. Cartes produits
+    8. Boutons
+    9. Chargement / erreur / vide
+   10. Pourquoi nous
+   11. Pied de page
+   12. Boutons flottants
+   13. Fenêtres (aperçu produit)
+   14. Panier
+   15. Commande (checkout)
+   16. Message en bas (toast)
+   17. Téléphone et petits écrans
    ===================================================== */
 
-/* Polices (si pas de connexion, le navigateur prend Georgia / Arial) */
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap");
+/* Polices : Anton (grands titres), DM Sans (texte) */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap");
 
 /* =====================================================
    1. COULEURS ET VARIABLES
    ===================================================== */
 
 .shop {
-    /* ----- Mode clair ----- */
-    --paper: #f6f1e7;        /* fond de la page */
-    --card: #fffdf8;         /* fond des cartes */
-    --ink: #1c1b19;          /* texte principal */
-    --muted: #6d675c;        /* texte secondaire */
-    --edge: #1c1b19;         /* couleur des bordures */
-    --shadow-c: #1c1b19;     /* couleur des ombres décalées */
-    --line: rgba(28, 27, 25, 0.18); /* traits fins */
-    --dots: rgba(28, 27, 25, 0.09); /* petits points du fond */
-    --hl: #ffd23f;           /* jaune "surligneur" */
-    --ok: #2f8f4e;
-    --danger: #d63a2f;
+    /* ----- Mode clair : "Vice day" ----- */
+    --paper: #fff3e3;        /* fond de la page */
+    --paper-2: #ffe6cc;      /* fond un peu plus foncé */
+    --card: #ffffff;         /* fond des cartes */
+    --ink: #2a1236;          /* texte principal */
+    --muted: #7a6586;        /* texte secondaire */
+    --edge: rgba(42, 18, 54, 0.16);  /* bordures fines */
+    --line: rgba(42, 18, 54, 0.16);  /* traits */
+    --field: #fff9f1;        /* fond des champs */
+    --nav-bg: rgba(255, 243, 227, 0.82);
+    --shadow-card: 0 10px 28px rgba(110, 40, 70, 0.14);
+    --shadow-lg: 0 24px 60px rgba(110, 40, 70, 0.28);
+
+    /* ----- Couleurs du coucher de soleil ----- */
+    --pink: #ff3d8b;
+    --orange: #ff8a3d;
+    --gold: #ffcf4a;
+    --hl: #ffcf4a;
+    --ok: #1fb36b;
+    --danger: #ff3d5e;
+    --sunset: linear-gradient(120deg, #ff3d8b 0%, #ff8a3d 55%, #ffcf4a 100%);
 
     /* ----- Une couleur par catégorie ----- */
-    --c-fixe: #2f5fe0;       /* PC fixe : bleu */
-    --c-portable: #e4572e;   /* PC portable : orange-rouge */
-    --c-ecran: #0f9d8a;      /* Écran : vert-turquoise */
-    --c-souris: #f2a900;     /* Souris : jaune-ambre */
-    --c-clavier: #d6336c;    /* Clavier : rose framboise */
-    --c-accessoire: #5f9e3d; /* Accessoire : vert feuille */
+    --c-fixe: #4f8cff;       /* PC fixe : bleu électrique */
+    --c-portable: #ff6a3d;   /* PC portable : orange feu */
+    --c-ecran: #19d3b5;      /* Écran : turquoise */
+    --c-souris: #ffc233;     /* Souris : jaune soleil */
+    --c-clavier: #ff4f9a;    /* Clavier : rose néon */
+    --c-accessoire: #8bd450; /* Accessoire : vert lime */
 
-    /* Couleur par défaut (pour les éléments sans catégorie) */
-    --cat: var(--ink);
-    --cat-ink: var(--paper); /* couleur du texte posé sur --cat */
+    /* Couleur par défaut (éléments sans catégorie) */
+    --cat: var(--pink);
+    --cat-ink: #1a0614;      /* texte posé sur --cat (toujours foncé) */
 
-    --font-title: "Bricolage Grotesque", Georgia, "Segoe UI", sans-serif;
+    --font-title: "Anton", Impact, "Arial Narrow", sans-serif;
     --font-body: "DM Sans", "Segoe UI", system-ui, Arial, sans-serif;
+
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
 }
 
-/* ----- Mode sombre ----- */
+/* ----- Mode sombre : "Vice night" ----- */
 .shop[data-theme="dark"] {
-    --paper: #12110f;
-    --card: #1d1b18;
-    --ink: #f2ede2;
-    --muted: #a39d8f;
-    --edge: #5a5548;
-    --shadow-c: #000;
-    --line: rgba(242, 237, 226, 0.16);
-    --dots: rgba(242, 237, 226, 0.06);
+    --paper: #0e0817;
+    --paper-2: #170c26;
+    --card: #1a0f2c;
+    --ink: #fff7f0;
+    --muted: #b9a9cf;
+    --edge: rgba(255, 255, 255, 0.14);
+    --line: rgba(255, 255, 255, 0.12);
+    --field: rgba(255, 255, 255, 0.06);
+    --nav-bg: rgba(14, 8, 23, 0.78);
+    --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 26px 70px rgba(0, 0, 0, 0.65);
 }
 
-/* ----- Application de la couleur selon la catégorie -----
-   Tout élément qui porte data-cat="..." reçoit sa couleur
-   dans la variable --cat (et le texte lisible dans --cat-ink). */
-.shop [data-cat="fixe"]       { --cat: var(--c-fixe);       --cat-ink: #fff; }
-.shop [data-cat="portable"]   { --cat: var(--c-portable);   --cat-ink: #fff; }
-.shop [data-cat="ecran"]      { --cat: var(--c-ecran);      --cat-ink: #fff; }
-.shop [data-cat="souris"]     { --cat: var(--c-souris);     --cat-ink: #1c1b19; }
-.shop [data-cat="clavier"]    { --cat: var(--c-clavier);    --cat-ink: #fff; }
-.shop [data-cat="accessoire"] { --cat: var(--c-accessoire); --cat-ink: #fff; }
+/* ----- Application de la couleur selon la catégorie ----- */
+.shop [data-cat="fixe"]       { --cat: var(--c-fixe); }
+.shop [data-cat="portable"]   { --cat: var(--c-portable); }
+.shop [data-cat="ecran"]      { --cat: var(--c-ecran); }
+.shop [data-cat="souris"]     { --cat: var(--c-souris); }
+.shop [data-cat="clavier"]    { --cat: var(--c-clavier); }
+.shop [data-cat="accessoire"] { --cat: var(--c-accessoire); }
 
 /* =====================================================
    2. BASE
@@ -75,6 +111,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -82,16 +119,33 @@ html {
 }
 
 .shop {
+    position: relative;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
     font-family: var(--font-body);
     color: var(--ink);
-    background-color: var(--paper);
-    /* petits points discrets, comme du papier quadrillé */
-    background-image: radial-gradient(var(--dots) 1.2px, transparent 1.2px);
-    background-size: 22px 22px;
+    background: var(--paper);
     transition: background-color 0.3s, color 0.3s;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Fin grain de pellicule par-dessus la page (effet "film") */
+.shop::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.shop[data-theme="dark"]::before {
+    opacity: 0.07;
+    mix-blend-mode: screen;
 }
 
 .shop button {
@@ -99,11 +153,43 @@ html {
     cursor: pointer;
 }
 
+/* Titres : gros, condensés, en majuscules */
 .shop h1,
 .shop h2,
 .shop h3 {
     font-family: var(--font-title);
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+.shop ::selection {
+    background: var(--pink);
+    color: #fff;
+}
+
+/* Navigation au clavier : contour bien visible */
+.shop :focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.shop *,
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink) transparent;
+}
+
+/* Chiffres de même largeur */
+.price,
+.line-total,
+.total,
+.sum-line,
+.specs span,
+.hero-stats b {
+    font-variant-numeric: tabular-nums;
 }
 
 /* =====================================================
@@ -118,8 +204,22 @@ html {
     align-items: center;
     gap: 16px;
     padding: 14px 5vw;
-    background: var(--paper);
-    border-bottom: 2px solid var(--edge);
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--edge);
+}
+
+/* Fine ligne dégradée sous la barre */
+.topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--sunset);
+    opacity: 0.9;
 }
 
 .logo {
@@ -127,27 +227,26 @@ html {
     align-items: center;
     gap: 10px;
     font-family: var(--font-title);
-    font-weight: 800;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--ink);
     text-decoration: none;
 }
 
-/* Petit logo : les 6 couleurs des catégories côte à côte */
+/* Petit soleil à rayures à côté du nom */
 .logo-dot {
-    width: 34px;
-    height: 16px;
-    border: 2px solid var(--edge);
-    border-radius: 4px;
-    background: linear-gradient(
-        90deg,
-        var(--c-fixe) 0 16.6%,
-        var(--c-portable) 16.6% 33.3%,
-        var(--c-ecran) 33.3% 50%,
-        var(--c-souris) 50% 66.6%,
-        var(--c-clavier) 66.6% 83.3%,
-        var(--c-accessoire) 83.3% 100%
-    );
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--gold), var(--orange) 55%, var(--pink));
+    -webkit-mask-image: linear-gradient(#000 0 58%, transparent 58% 66%, #000 66% 78%, transparent 78% 86%, #000 86%);
+    mask-image: linear-gradient(#000 0 58%, transparent 58% 66%, #000 66% 78%, transparent 78% 86%, #000 86%);
+    transition: transform 0.4s;
+}
+
+.logo:hover .logo-dot {
+    transform: rotate(180deg);
 }
 
 .topbar nav {
@@ -157,18 +256,38 @@ html {
 }
 
 .topbar nav a {
+    position: relative;
     padding: 7px 14px;
-    border-radius: 8px;
     color: var(--ink);
-    font-weight: 500;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     text-decoration: none;
-    transition: background 0.15s;
+    opacity: 0.85;
+    transition: opacity 0.15s;
 }
 
-/* Au survol : effet "surligneur" jaune */
+/* Trait qui se dessine sous le lien au survol */
+.topbar nav a::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 2px;
+    height: 2px;
+    background: var(--sunset);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+}
+
 .topbar nav a:hover {
-    background: var(--hl);
-    color: #1c1b19;
+    opacity: 1;
+}
+
+.topbar nav a:hover::after {
+    transform: scaleX(1);
 }
 
 .top-actions {
@@ -176,46 +295,39 @@ html {
     gap: 10px;
 }
 
-/* Boutons carrés (thème, panier) */
+/* Boutons ronds (thème, panier) */
 .icon-btn {
     position: relative;
     width: 42px;
     height: 42px;
     display: grid;
     place-items: center;
-    border: 2px solid var(--edge);
-    border-radius: 10px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
     background: var(--card);
     color: var(--ink);
-    box-shadow: 3px 3px 0 var(--shadow-c);
-    transition: transform 0.12s, box-shadow 0.12s;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .icon-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--shadow-c);
-}
-
-/* Effet "on appuie sur le bouton" */
-.icon-btn:active {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--shadow-c);
+    transform: translateY(-2px);
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255, 61, 139, 0.25);
 }
 
 /* Pastille du nombre d'articles dans le panier */
 .cart-badge {
     position: absolute;
-    top: -9px;
-    right: -9px;
-    min-width: 22px;
-    height: 22px;
+    top: -6px;
+    right: -6px;
+    min-width: 21px;
+    height: 21px;
     padding: 0 5px;
     display: grid;
     place-items: center;
-    border: 2px solid var(--edge);
     border-radius: 999px;
-    background: var(--hl);
-    color: #1c1b19;
+    background: var(--sunset);
+    color: #1a0614;
     font-size: 0.72rem;
     font-weight: 700;
     animation: pop 0.35s;
@@ -228,43 +340,364 @@ html {
 }
 
 /* =====================================================
-   4. RECHERCHE ET FILTRES
+   4. HERO (ciel, soleil, palmiers)
+   ===================================================== */
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    min-height: min(92vh, 800px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 90px 5vw 150px;
+    overflow: hidden;
+    text-align: center;
+    /* Le ciel : du violet profond jusqu'à l'orange doré à l'horizon */
+    background:
+        radial-gradient(ellipse 70% 40% at 50% 100%, rgba(255, 207, 74, 0.85), transparent 70%),
+        linear-gradient(
+            180deg,
+            #1c0838 0%,
+            #4a1670 30%,
+            #b0287e 58%,
+            #ff5c6c 78%,
+            #ff9a4a 92%,
+            #ffcf4a 100%
+        );
+}
+
+/* Fondu en bas du hero vers la couleur de la page */
+.hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 170px;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, var(--paper));
+}
+
+/* Décor (soleil + palmiers) derrière le texte */
+.hero-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Soleil à rayures : les rayures grossissent vers le bas */
+.hero-sun {
+    position: absolute;
+    left: 50%;
+    bottom: -4%;
+    width: min(54vw, 460px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #fff3b0 0%, #ffcf4a 28%, #ff8a3d 60%, #ff3d8b 100%);
+    box-shadow: 0 0 120px 30px rgba(255, 120, 90, 0.45);
+    transform: translate(-50%, calc(var(--sy, 0) * 0.28px));
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        #000 0 54%,
+        transparent 54% 57%,
+        #000 57% 64%,
+        transparent 64% 68%,
+        #000 68% 75%,
+        transparent 75% 80%,
+        #000 80% 87%,
+        transparent 87% 93%,
+        #000 93%
+    );
+    mask-image: linear-gradient(
+        180deg,
+        #000 0 54%,
+        transparent 54% 57%,
+        #000 57% 64%,
+        transparent 64% 68%,
+        #000 68% 75%,
+        transparent 75% 80%,
+        #000 80% 87%,
+        transparent 87% 93%,
+        #000 93%
+    );
+}
+
+/* Palmiers en silhouette (parallaxe : ils bougent moins vite que la page) */
+.palms {
+    position: absolute;
+    bottom: -12px;
+    width: auto;
+    fill: #12061c;
+}
+
+.palms-left {
+    left: -1vw;
+    height: min(72%, 560px);
+    transform: translateY(calc(var(--sy, 0) * 0.12px));
+}
+
+.palms-right {
+    right: -3vw;
+    height: min(58%, 440px);
+    transform: translateY(calc(var(--sy, 0) * 0.16px)) scaleX(-1);
+}
+
+/* Contenu du hero */
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    transform: translateY(calc(var(--sy, 0) * -0.06px));
+}
+
+.hero-kicker {
+    display: inline-block;
+    margin-bottom: 18px;
+    padding: 6px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: rgba(18, 6, 28, 0.35);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    animation: fadeUp 0.7s both;
+}
+
+/* Énorme titre sur 3 lignes */
+.hero h1 {
+    color: #fff;
+    font-size: clamp(3.2rem, 12vw, 9rem);
+    line-height: 0.9;
+    font-style: italic;
+    text-shadow: 0 6px 40px rgba(30, 6, 50, 0.55);
+    animation: fadeUp 0.8s 0.1s both;
+}
+
+.hero h1 span {
+    display: block;
+}
+
+/* La ligne du milieu a le dégradé du coucher de soleil */
+.hero h1 .hot {
+    background: linear-gradient(90deg, #ffe27a, #ff8a3d 45%, #ff3d8b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 4px 24px rgba(255, 61, 139, 0.45));
+}
+
+.hero-sub {
+    max-width: 560px;
+    margin: 24px auto 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    text-shadow: 0 2px 14px rgba(30, 6, 50, 0.6);
+    animation: fadeUp 0.8s 0.2s both;
+}
+
+.hero-btns {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    animation: fadeUp 0.8s 0.3s both;
+}
+
+.btn-primary,
+.btn-ghost {
+    padding: 15px 32px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.btn-primary {
+    background: #fff;
+    color: #1a0614;
+    box-shadow: 0 10px 30px rgba(30, 6, 50, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(255, 61, 139, 0.55);
+}
+
+.btn-ghost {
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    color: #fff;
+}
+
+.btn-ghost:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* Chiffres sous les boutons */
+.hero-stats {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(22px, 5vw, 64px);
+    animation: fadeUp 0.8s 0.45s both;
+}
+
+.hero-stats div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hero-stats b {
+    color: #fff;
+    font-family: var(--font-title);
+    font-size: 2.1rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1;
+}
+
+.hero-stats span {
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================
+   5. BANDE DÉFILANTE
+   ===================================================== */
+
+.ticker {
+    position: relative;
+    z-index: 3;
+    width: calc(100% + 24px);
+    margin: -26px -12px 0;
+    padding: 12px 0;
+    overflow: hidden;
+    background: var(--sunset);
+    color: #1a0614;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 8px 24px rgba(255, 61, 139, 0.35);
+}
+
+.ticker-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 32s linear infinite;
+}
+
+.ticker-track span {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    font-family: var(--font-title);
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Petit losange entre chaque mot */
+.ticker-track span::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: #1a0614;
+    transform: rotate(45deg);
+}
+
+@keyframes marquee {
+    to { transform: translateX(-50%); }
+}
+
+/* =====================================================
+   6. RECHERCHE ET FILTRES
    ===================================================== */
 
 .toolbar {
     width: 100%;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 34px 5vw 0;
+    padding: 64px 5vw 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 14px;
-    scroll-margin-top: 80px;
+    scroll-margin-top: 70px;
 }
 
+/* Titre de la section boutique */
+.section-head {
+    flex: 1 1 100%;
+    margin-bottom: 10px;
+}
+
+.section-head h2 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1;
+    font-style: italic;
+}
+
+.section-head h2 em {
+    padding-right: 6px;
+    background: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-style: italic;
+}
+
+.section-head p {
+    margin-top: 10px;
+    color: var(--muted);
+}
+
+/* Champ de recherche avec loupe */
 .search {
     flex: 1 1 100%;
-    padding: 14px 18px;
-    border: 2px solid var(--edge);
-    border-radius: 12px;
-    background: var(--card);
+    padding: 16px 18px 16px 52px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-md);
+    background-color: var(--card);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff3d8b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 18px center;
+    background-size: 22px;
     color: var(--ink);
     font-family: inherit;
     font-size: 1rem;
     outline: none;
-    box-shadow: 4px 4px 0 var(--shadow-c);
-    transition: box-shadow 0.15s, transform 0.15s;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .search::placeholder {
     color: var(--muted);
 }
 
-/* Quand on clique dans la recherche : ombre jaune */
 .search:focus {
-    transform: translate(-1px, -1px);
-    box-shadow: 5px 5px 0 var(--hl), 5px 5px 0 2px var(--edge);
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(255, 61, 139, 0.25);
 }
 
 .chips {
@@ -273,7 +706,6 @@ html {
     gap: 8px;
 }
 
-/* La rangée des catégories prend toute la largeur */
 .chips.cats {
     flex: 1 1 100%;
 }
@@ -283,44 +715,51 @@ html {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 14px;
-    border: 2px solid var(--edge);
+    padding: 9px 16px;
+    border: 1px solid var(--edge);
     border-radius: 999px;
     background: var(--card);
     color: var(--ink);
+    font-size: 0.8rem;
     font-weight: 700;
-    font-size: 0.9rem;
-    transition: transform 0.12s, background 0.15s;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .chip.small {
     padding: 6px 12px;
-    font-size: 0.82rem;
+    font-size: 0.72rem;
     font-weight: 500;
 }
 
 /* Petit rond de couleur devant les catégories */
 .chip[data-cat]::before {
     content: "";
-    width: 11px;
-    height: 11px;
-    border: 2px solid var(--edge);
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--cat);
+    box-shadow: 0 0 10px var(--cat);
 }
 
 .chip:hover {
     transform: translateY(-2px);
+    border-color: var(--cat);
 }
 
 /* Filtre actif : rempli avec la couleur de la catégorie */
 .chip.active {
+    border-color: transparent;
     background: var(--cat);
     color: var(--cat-ink);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
 .chip.active[data-cat]::before {
     background: var(--cat-ink);
+    box-shadow: none;
 }
 
 .chip.fav-chip.active {
@@ -328,48 +767,66 @@ html {
     color: #fff;
 }
 
-/* Nombre de produits dans la catégorie */
 .count {
     padding: 0 7px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.12);
-    font-size: 0.75rem;
+    background: rgba(0, 0, 0, 0.16);
+    font-size: 0.72rem;
+}
+
+/* Liste de tri avec flèche personnalisée */
+.sort,
+.field select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff3d8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
 }
 
 .sort {
     margin-left: auto;
-    padding: 9px 12px;
-    border: 2px solid var(--edge);
+    padding: 10px 38px 10px 14px;
+    border: 1px solid var(--edge);
     border-radius: 10px;
-    background: var(--card);
+    background-color: var(--card);
     color: var(--ink);
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    font-weight: 500;
     outline: none;
+    cursor: pointer;
 }
 
+/* Les options des listes doivent rester lisibles dans les deux thèmes */
 .sort option,
 .field select option {
-    color: #1c1b19;
+    background: var(--card);
+    color: var(--ink);
 }
 
 .result-count {
     flex: 1 1 100%;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
 }
 
 .link-btn {
     margin-left: 12px;
     border: none;
     background: none;
-    color: var(--ink);
+    color: var(--pink);
     font-weight: 700;
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* =====================================================
-   5. CARTES PRODUITS
+   7. CARTES PRODUITS
    ===================================================== */
 
 .grid {
@@ -377,7 +834,7 @@ html {
     width: 100%;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 28px 5vw 70px;
+    padding: 28px 5vw 80px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 28px;
@@ -385,35 +842,52 @@ html {
 }
 
 .product {
+    position: relative;
     display: flex;
     flex-direction: column;
-    border: 2px solid var(--edge);
-    border-radius: 16px;
+    border: 1px solid var(--edge);
+    border-top: 4px solid var(--cat);
+    border-radius: var(--r-lg);
     background: var(--card);
     overflow: hidden;
-    box-shadow: 5px 5px 0 var(--shadow-c);
-    transition: transform 0.18s, box-shadow 0.18s;
-    animation: rise 0.5s both;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    animation: rise 0.55s both;
 }
 
 @keyframes rise {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Au survol : la carte se soulève, l'ombre prend la couleur de la catégorie */
-.product:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 8px 8px 0 var(--cat);
+/* Au survol (souris) : la carte monte et brille de sa couleur */
+@media (hover: hover) {
+    .product:hover {
+        transform: translateY(-8px);
+        border-color: var(--cat);
+        box-shadow: var(--shadow-lg), 0 0 40px -6px var(--cat);
+    }
+
+    .product:hover .product-media img {
+        transform: scale(1.06);
+    }
+
+    .product:hover .quick {
+        transform: translateY(0);
+    }
 }
 
 /* ----- Zone de l'image ----- */
 .product-media {
     position: relative;
     aspect-ratio: 4 / 3;
-    border-bottom: 2px solid var(--edge);
-    /* fond légèrement teinté avec la couleur de la catégorie */
-    background: color-mix(in srgb, var(--cat) 16%, var(--card));
+    border-bottom: 1px solid var(--edge);
+    background: rgba(128, 128, 128, 0.14);
+    background: radial-gradient(
+        circle at 50% 35%,
+        color-mix(in srgb, var(--cat) 30%, var(--card)),
+        var(--card) 85%
+    );
     overflow: hidden;
     cursor: pointer;
 }
@@ -423,40 +897,36 @@ html {
     height: 100%;
     display: block;
     object-fit: cover;
-    transition: transform 0.5s;
+    transition: transform 0.6s;
 }
 
-/* Pour les petits produits (souris, clavier...) on affiche l'image entière */
+/* Petits produits : on montre l'image entière */
 .product[data-cat="souris"] .product-media img,
 .product[data-cat="clavier"] .product-media img,
 .product[data-cat="accessoire"] .product-media img,
 .product[data-cat="ecran"] .product-media img {
     object-fit: contain;
-    padding: 12px;
+    padding: 14px;
 }
 
-.product:hover .product-media img {
-    transform: scale(1.05);
-}
-
-/* Bandeau "Aperçu rapide" qui monte depuis le bas */
+/* Bandeau "Aperçu rapide" */
 .quick {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 9px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 0.82rem;
+    padding: 10px;
+    background: rgba(14, 8, 23, 0.82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 0.16em;
     text-align: center;
+    text-transform: uppercase;
     transform: translateY(100%);
-    transition: transform 0.2s;
-}
-
-.product:hover .quick {
-    transform: translateY(0);
+    transition: transform 0.25s;
 }
 
 /* Étiquette "Gamer" */
@@ -464,19 +934,21 @@ html {
     position: absolute;
     top: 12px;
     left: 12px;
-    padding: 3px 9px;
-    border: 2px solid var(--edge);
+    padding: 4px 10px;
     border-radius: 6px;
-    background: var(--hl);
-    color: #1c1b19;
-    font-size: 0.72rem;
+    background: var(--sunset);
+    color: #1a0614;
+    font-size: 0.7rem;
     font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    transform: rotate(-4deg);
+    box-shadow: 0 4px 14px rgba(255, 61, 139, 0.45);
 }
 
 .badge.static {
     position: static;
+    transform: none;
 }
 
 /* Bouton cœur (favoris) */
@@ -488,10 +960,12 @@ html {
     height: 38px;
     display: grid;
     place-items: center;
-    border: 2px solid var(--edge);
+    border: 1px solid var(--edge);
     border-radius: 50%;
-    background: var(--card);
-    color: var(--ink);
+    background: rgba(14, 8, 23, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
     transition: transform 0.15s;
 }
 
@@ -503,9 +977,8 @@ html {
     transform: scale(1.12);
 }
 
-/* Cœur actif : rempli en rouge */
 .heart.on {
-    color: var(--danger);
+    color: var(--pink);
     animation: pop 0.4s;
 }
 
@@ -521,27 +994,32 @@ html {
     padding: 16px 18px 18px;
 }
 
-/* Étiquette de catégorie (colorée) */
+/* Étiquette de catégorie */
 .cat-tag {
     align-self: flex-start;
-    padding: 3px 9px;
-    border: 2px solid var(--edge);
-    border-radius: 6px;
+    padding: 3px 10px;
+    border-radius: 4px;
     background: var(--cat);
     color: var(--cat-ink);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
 }
 
+/* Titre : 2 lignes maximum pour aligner toutes les cartes */
 .product h2 {
     margin-top: 10px;
-    font-size: 1.15rem;
-    line-height: 1.25;
+    min-height: 2.4em;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-/* Caractéristiques : style "fiche technique" (libellé ..... valeur) */
+/* Caractéristiques : style "fiche technique" */
 .specs {
     list-style: none;
     margin-top: 12px;
@@ -583,35 +1061,43 @@ html {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    border-top: 1px dashed var(--line);
+}
+
+.product-foot {
+    margin-top: auto;
 }
 
 .price {
     font-family: var(--font-title);
-    font-size: 1.5rem;
-    font-weight: 800;
-    /* petit trait de couleur sous le prix */
-    background: linear-gradient(var(--cat), var(--cat)) 0 100% / 100% 4px no-repeat;
-    padding-bottom: 2px;
+    font-size: 1.8rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1;
 }
 
 .price small {
+    margin-left: 2px;
+    color: var(--muted);
+    font-family: var(--font-body);
     font-size: 0.8rem;
     font-weight: 700;
-    color: var(--muted);
 }
 
 /* =====================================================
-   6. BOUTONS PRINCIPAUX
+   8. BOUTONS PRINCIPAUX
    ===================================================== */
 
 .add-btn,
 .buy-btn {
     padding: 11px 18px;
-    border: 2px solid var(--edge);
+    border: none;
     border-radius: 10px;
+    font-size: 0.8rem;
     font-weight: 700;
-    box-shadow: 3px 3px 0 var(--shadow-c);
-    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
 }
 
 /* "Ajouter" : couleur de la catégorie */
@@ -620,24 +1106,24 @@ html {
     color: var(--cat-ink);
 }
 
-/* "Acheter / Commander" : noir encre */
+/* "Acheter / Commander" : dégradé coucher de soleil */
 .buy-btn {
-    padding: 14px 18px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 1rem;
+    padding: 15px 18px;
+    background: var(--sunset);
+    color: #1a0614;
+    font-size: 0.9rem;
 }
 
 .add-btn:hover,
 .buy-btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--shadow-c);
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 26px rgba(255, 61, 139, 0.4);
 }
 
 .add-btn:active,
 .buy-btn:active {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--shadow-c);
+    transform: translateY(1px) scale(0.98);
 }
 
 .buy-btn:disabled {
@@ -646,7 +1132,7 @@ html {
 }
 
 /* =====================================================
-   7. CHARGEMENT / ERREUR / VIDE
+   9. CHARGEMENT / ERREUR / VIDE
    ===================================================== */
 
 .skeleton {
@@ -656,7 +1142,7 @@ html {
 }
 
 .sk {
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     background: linear-gradient(90deg, var(--line) 25%, transparent 50%, var(--line) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s infinite;
@@ -674,26 +1160,24 @@ html {
 .state-box {
     grid-column: 1 / -1;
     padding: 60px 20px;
-    border: 2px dashed var(--edge);
-    border-radius: 16px;
+    border: 1px dashed var(--edge);
+    border-radius: var(--r-lg);
     background: var(--card);
     text-align: center;
 }
 
-/* Gros symbole (×, ?, ∅) à la place des emojis */
 .state-mark {
     display: inline-grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
     margin-bottom: 12px;
-    border: 2px solid var(--edge);
     border-radius: 50%;
-    background: var(--hl);
-    color: #1c1b19;
+    background: var(--sunset);
+    color: #1a0614;
     font-family: var(--font-title);
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 2.2rem;
+    box-shadow: 0 10px 30px rgba(255, 61, 139, 0.4);
 }
 
 .state-box p {
@@ -702,30 +1186,32 @@ html {
 }
 
 .state-box button {
-    padding: 11px 24px;
-    border: 2px solid var(--edge);
-    border-radius: 10px;
-    background: var(--ink);
-    color: var(--paper);
+    padding: 12px 26px;
+    border: none;
+    border-radius: 999px;
+    background: var(--sunset);
+    color: #1a0614;
     font-weight: 700;
-    box-shadow: 3px 3px 0 var(--shadow-c);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
 }
 
 /* =====================================================
-   8. POURQUOI NOUS
+   10. POURQUOI NOUS
    ===================================================== */
 
 .features {
-    padding: 56px 5vw 70px;
-    border-top: 2px solid var(--edge);
-    background: var(--card);
+    position: relative;
+    padding: 80px 5vw 90px;
+    background: var(--paper-2);
     text-align: center;
-    scroll-margin-top: 80px;
+    scroll-margin-top: 70px;
 }
 
 .features > h2 {
-    margin-bottom: 32px;
-    font-size: 1.8rem;
+    margin-bottom: 40px;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-style: italic;
 }
 
 .features-grid {
@@ -737,31 +1223,40 @@ html {
 }
 
 .feature {
-    padding: 26px 18px;
-    border: 2px solid var(--edge);
-    border-radius: 16px;
-    background: var(--paper);
-    box-shadow: 5px 5px 0 var(--shadow-c);
+    padding: 30px 18px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.25s, border-color 0.25s;
     animation: rise 0.5s both;
 }
 
-/* Gros numéro coloré (01, 02...) : chaque carte a une couleur différente */
+@media (hover: hover) {
+    .feature:hover {
+        transform: translateY(-6px);
+        border-color: var(--pink);
+    }
+}
+
+/* Gros numéro "contour" (01, 02...) */
 .feature-icon {
     display: inline-block;
     font-family: var(--font-title);
-    font-size: 2.2rem;
-    font-weight: 800;
+    font-size: 3.4rem;
     line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--c-fixe);
 }
 
-.feature:nth-child(1) .feature-icon { color: var(--c-fixe); }
-.feature:nth-child(2) .feature-icon { color: var(--c-portable); }
-.feature:nth-child(3) .feature-icon { color: var(--c-ecran); }
-.feature:nth-child(4) .feature-icon { color: var(--c-clavier); }
+.feature:nth-child(1) .feature-icon { -webkit-text-stroke-color: var(--c-fixe); }
+.feature:nth-child(2) .feature-icon { -webkit-text-stroke-color: var(--c-portable); }
+.feature:nth-child(3) .feature-icon { -webkit-text-stroke-color: var(--c-ecran); }
+.feature:nth-child(4) .feature-icon { -webkit-text-stroke-color: var(--c-clavier); }
 
 .feature h3 {
     margin-top: 12px;
-    font-size: 1.05rem;
+    font-size: 1.25rem;
 }
 
 .feature p {
@@ -771,57 +1266,69 @@ html {
 }
 
 /* =====================================================
-   9. PIED DE PAGE
+   11. PIED DE PAGE
    ===================================================== */
 
 .footer {
-    padding: 30px 5vw;
+    position: relative;
+    padding: 38px 5vw;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    background: var(--ink);
-    color: var(--paper);
+    background: #0a0510;
+    color: #f4ecf9;
     text-align: center;
+    font-size: 0.92rem;
+}
+
+/* Ligne dégradée en haut du pied de page */
+.footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--sunset);
 }
 
 .footer a {
-    color: var(--hl);
+    color: var(--gold);
     font-weight: 700;
     text-decoration: none;
 }
 
 .footer a:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* =====================================================
-   10. BOUTONS FLOTTANTS
+   12. BOUTONS FLOTTANTS
    ===================================================== */
 
-/* Bouton WhatsApp (en bas à gauche) */
 .float-wa {
     position: fixed;
     left: 20px;
     bottom: 22px;
     z-index: 60;
     padding: 11px 18px;
-    border: 2px solid #1c1b19;
     border-radius: 999px;
     background: #25d366;
-    color: #0b2a14;
+    color: #06240f;
+    font-size: 0.82rem;
     font-weight: 700;
+    letter-spacing: 0.06em;
     text-decoration: none;
-    box-shadow: 3px 3px 0 #1c1b19;
-    transition: transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 10px 26px rgba(37, 211, 102, 0.4);
+    transition: transform 0.15s;
 }
 
 .float-wa:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 #1c1b19;
+    transform: translateY(-2px);
 }
 
-/* Bouton "remonter" (en bas à droite) */
 .to-top {
     position: fixed;
     right: 20px;
@@ -829,13 +1336,13 @@ html {
     z-index: 60;
     width: 44px;
     height: 44px;
-    border: 2px solid var(--edge);
-    border-radius: 10px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
     background: var(--card);
     color: var(--ink);
     font-size: 1.2rem;
     font-weight: 700;
-    box-shadow: 3px 3px 0 var(--shadow-c);
+    box-shadow: var(--shadow-card);
     opacity: 0;
     transform: translateY(20px);
     pointer-events: none;
@@ -848,8 +1355,13 @@ html {
     pointer-events: auto;
 }
 
+.to-top:hover {
+    border-color: var(--pink);
+    color: var(--pink);
+}
+
 /* =====================================================
-   11. FENÊTRES (aperçu produit + commande)
+   13. FENÊTRES (aperçu produit + commande)
    ===================================================== */
 
 .modal-wrap {
@@ -859,7 +1371,9 @@ html {
     display: grid;
     place-items: center;
     padding: 20px;
-    background: rgba(18, 17, 15, 0.6);
+    background: rgba(10, 4, 18, 0.72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     animation: fadeIn 0.2s;
 }
 
@@ -873,11 +1387,11 @@ html {
     position: relative;
     max-height: 92vh;
     overflow-y: auto;
-    border: 2px solid var(--edge);
-    border-radius: 18px;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
     background: var(--card);
-    box-shadow: 8px 8px 0 var(--shadow-c);
-    animation: zoomIn 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    box-shadow: var(--shadow-lg);
+    animation: zoomIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
 @keyframes zoomIn {
@@ -887,11 +1401,10 @@ html {
 
 /* ----- Aperçu produit ----- */
 .modal {
-    width: min(900px, 100%);
+    width: min(920px, 100%);
     display: grid;
     grid-template-columns: 1fr 1fr;
-    /* bande de la couleur de la catégorie en haut */
-    border-top: 12px solid var(--cat);
+    border-top: 6px solid var(--cat);
 }
 
 .modal > img {
@@ -899,13 +1412,18 @@ html {
     height: 100%;
     min-height: 300px;
     object-fit: contain;
-    padding: 18px;
-    background: color-mix(in srgb, var(--cat) 14%, var(--card));
-    border-right: 2px solid var(--edge);
+    padding: 22px;
+    border-right: 1px solid var(--edge);
+    background: rgba(128, 128, 128, 0.14);
+    background: radial-gradient(
+        circle at 50% 40%,
+        color-mix(in srgb, var(--cat) 34%, var(--card)),
+        var(--card) 80%
+    );
 }
 
 .modal-info {
-    padding: 30px 28px;
+    padding: 32px 28px;
     display: flex;
     flex-direction: column;
 }
@@ -918,8 +1436,8 @@ html {
 
 .modal-info h2 {
     margin-top: 6px;
-    font-size: 1.5rem;
-    line-height: 1.2;
+    font-size: 2rem;
+    line-height: 1.05;
 }
 
 .specs.big {
@@ -929,7 +1447,15 @@ html {
 .big-price {
     margin-top: 18px;
     align-self: flex-start;
-    font-size: 2.2rem;
+    font-size: 2.8rem;
+    background: var(--sunset);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.big-price small {
+    -webkit-text-fill-color: var(--muted);
 }
 
 .modal-btns {
@@ -941,38 +1467,40 @@ html {
 
 .modal-btns .add-btn,
 .modal-btns .buy-btn {
-    padding: 14px;
+    padding: 15px;
 }
 
 /* Bouton fermer (✕) */
 .modal-close {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 14px;
+    right: 14px;
     z-index: 3;
-    width: 36px;
-    height: 36px;
-    border: 2px solid var(--edge);
-    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
     background: var(--card);
     color: var(--ink);
-    transition: transform 0.2s;
+    transition: transform 0.2s, border-color 0.2s;
 }
 
 .modal-close:hover:not(:disabled) {
-    background: var(--hl);
-    color: #1c1b19;
+    border-color: var(--pink);
+    transform: rotate(90deg);
 }
 
 /* =====================================================
-   12. PANIER (tiroir à droite)
+   14. PANIER (tiroir à droite)
    ===================================================== */
 
 .overlay {
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: rgba(18, 17, 15, 0.55);
+    background: rgba(10, 4, 18, 0.65);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s;
@@ -992,7 +1520,7 @@ html {
     width: min(430px, 100%);
     display: flex;
     flex-direction: column;
-    border-left: 2px solid var(--edge);
+    border-left: 1px solid var(--edge);
     background: var(--paper);
     transform: translateX(105%);
     transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1000,32 +1528,45 @@ html {
 
 .drawer.open {
     transform: translateX(0);
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35);
 }
 
 .drawer-head {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 20px;
-    border-bottom: 2px solid var(--edge);
+    padding: 20px;
+    border-bottom: 1px solid var(--edge);
+}
+
+.drawer-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--sunset);
 }
 
 .drawer-head h3 {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
 }
 
 .drawer-head button {
     width: 36px;
     height: 36px;
-    border: 2px solid var(--edge);
-    border-radius: 8px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
     background: var(--card);
     color: var(--ink);
+    transition: transform 0.2s, border-color 0.2s;
 }
 
 .drawer-head button:hover {
-    background: var(--hl);
-    color: #1c1b19;
+    border-color: var(--pink);
+    transform: rotate(90deg);
 }
 
 .drawer-body {
@@ -1043,16 +1584,16 @@ html {
     color: var(--muted);
 }
 
-/* Une ligne du panier : trait de couleur à gauche selon la catégorie */
+/* Ligne du panier : trait de couleur à gauche */
 .cart-row {
     display: grid;
     grid-template-columns: 68px 1fr auto;
     gap: 12px;
     align-items: center;
     padding: 10px;
-    border: 2px solid var(--edge);
-    border-left: 8px solid var(--cat);
-    border-radius: 12px;
+    border: 1px solid var(--edge);
+    border-left: 5px solid var(--cat);
+    border-radius: var(--r-md);
     background: var(--card);
     animation: rise 0.3s both;
 }
@@ -1060,8 +1601,8 @@ html {
 .cart-row img {
     width: 68px;
     height: 68px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--cat) 14%, var(--card));
+    border-radius: var(--r-sm);
+    background: rgba(128, 128, 128, 0.14);
     object-fit: contain;
 }
 
@@ -1083,7 +1624,6 @@ html {
     color: var(--muted);
 }
 
-/* Boutons − et + */
 .qty {
     display: inline-flex;
     align-items: center;
@@ -1094,16 +1634,17 @@ html {
 .qty button {
     width: 28px;
     height: 28px;
-    border: 2px solid var(--edge);
-    border-radius: 7px;
-    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    background: var(--field);
     color: var(--ink);
     font-weight: 700;
+    transition: background 0.15s, color 0.15s;
 }
 
 .qty button:hover {
-    background: var(--hl);
-    color: #1c1b19;
+    background: var(--pink);
+    color: #fff;
 }
 
 .qty em {
@@ -1123,7 +1664,7 @@ html {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    border-top: 2px solid var(--edge);
+    border-top: 1px solid var(--edge);
     background: var(--card);
 }
 
@@ -1131,8 +1672,9 @@ html {
     display: flex;
     justify-content: space-between;
     font-family: var(--font-title);
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
 }
 
 .clear-btn {
@@ -1141,6 +1683,7 @@ html {
     color: var(--muted);
     font-size: 0.85rem;
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .clear-btn:hover {
@@ -1148,7 +1691,7 @@ html {
 }
 
 /* =====================================================
-   13. COMMANDE (checkout)
+   15. COMMANDE (checkout)
    ===================================================== */
 
 .checkout {
@@ -1161,22 +1704,25 @@ html {
 }
 
 .checkout-main {
-    padding: 32px 30px;
+    padding: 34px 30px;
 }
 
 .checkout-main h2 {
-    font-size: 1.6rem;
+    font-size: 2.1rem;
+    line-height: 1.05;
+    font-style: italic;
 }
 
 /* Titres "1. Tes informations", "2. Mode de paiement" */
 .step {
     display: inline-block;
-    margin: 24px 0 14px;
-    padding: 2px 10px;
-    border-radius: 6px;
-    background: var(--hl);
-    color: #1c1b19;
+    margin: 26px 0 14px;
+    padding: 3px 12px;
+    border-radius: 4px;
+    background: var(--sunset);
+    color: #1a0614;
     font-size: 0.95rem;
+    letter-spacing: 0.08em;
 }
 
 .fields {
@@ -1194,24 +1740,32 @@ html {
     flex-direction: column;
     gap: 6px;
     color: var(--muted);
-    font-size: 0.82rem;
+    font-size: 0.74rem;
     font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
 }
 
 .field input,
 .field select,
 .field textarea {
     width: 100%;
-    padding: 12px 14px;
-    border: 2px solid var(--edge);
+    padding: 13px 14px;
+    border: 1px solid var(--edge);
     border-radius: 10px;
-    background: var(--card);
+    background-color: var(--field);
     color: var(--ink);
-    font-family: inherit;
+    font-family: var(--font-body);
     font-size: 0.95rem;
+    letter-spacing: normal;
+    text-transform: none;
     outline: none;
     resize: none;
-    transition: box-shadow 0.15s;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field select {
+    padding-right: 38px;
 }
 
 .field input::placeholder,
@@ -1220,11 +1774,11 @@ html {
     opacity: 0.7;
 }
 
-/* Champ sélectionné : ombre jaune */
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-    box-shadow: 4px 4px 0 var(--hl), 4px 4px 0 2px var(--edge);
+    border-color: var(--pink);
+    box-shadow: 0 0 0 4px rgba(255, 61, 139, 0.22);
 }
 
 /* Champ en erreur : bordure rouge + petit tremblement */
@@ -1236,8 +1790,10 @@ html {
 
 .field em {
     color: var(--danger);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-style: normal;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 @keyframes shake {
@@ -1260,12 +1816,12 @@ html {
     align-items: flex-start;
     gap: 4px;
     padding: 16px;
-    border: 2px solid var(--edge);
-    border-radius: 12px;
-    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: var(--r-md);
+    background: var(--field);
     color: var(--ink);
     text-align: left;
-    transition: transform 0.12s, box-shadow 0.12s;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .pay-tile small {
@@ -1273,27 +1829,26 @@ html {
     font-size: 0.76rem;
 }
 
-/* Petit badge "DH" / "CB" */
 .pay-icon {
     margin-bottom: 4px;
-    padding: 2px 8px;
-    border: 2px solid var(--edge);
-    border-radius: 6px;
-    background: var(--hl);
-    color: #1c1b19;
+    padding: 2px 9px;
+    border-radius: 4px;
+    background: var(--sunset);
+    color: #1a0614;
     font-family: var(--font-title);
-    font-size: 0.85rem;
-    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
 }
 
 .pay-tile:hover {
     transform: translateY(-2px);
+    border-color: var(--pink);
 }
 
-/* Choix actif : ombre décalée + coche */
+/* Choix actif : bordure rose + lueur + coche */
 .pay-tile.active {
-    box-shadow: 4px 4px 0 var(--ink);
-    transform: translate(-2px, -2px);
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255, 61, 139, 0.28);
 }
 
 .pay-tile.active::after {
@@ -1306,7 +1861,7 @@ html {
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--ok);
+    background: var(--pink);
     color: #fff;
     font-size: 0.75rem;
     font-weight: 700;
@@ -1316,8 +1871,8 @@ html {
 .card-zone {
     margin-top: 18px;
     padding: 18px;
-    border: 2px dashed var(--edge);
-    border-radius: 14px;
+    border: 1px dashed var(--edge);
+    border-radius: 16px;
     animation: slideDown 0.35s;
 }
 
@@ -1326,7 +1881,7 @@ html {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Carte bancaire visuelle (se retourne quand on tape le CVC) */
+/* Carte bancaire visuelle (se retourne sur le CVC) */
 .credit-card {
     position: relative;
     width: min(340px, 100%);
@@ -1339,27 +1894,27 @@ html {
     position: absolute;
     inset: 0;
     padding: 20px;
-    border: 2px solid #1c1b19;
     border-radius: 16px;
-    color: #f6f1e7;
+    color: #fff;
     backface-visibility: hidden;
     transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-    box-shadow: 5px 5px 0 #1c1b19;
+    box-shadow: 0 18px 40px rgba(255, 61, 139, 0.32);
 }
 
-/* Face avant : noire avec une bande orange en bas */
+/* Face avant : couleurs du coucher de soleil */
 .cc-front {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: #1c1b19;
-    border-bottom: 14px solid var(--c-portable);
+    background:
+        radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.28), transparent 45%),
+        linear-gradient(135deg, #5a1a8a 0%, #d6286e 55%, #ff8a3d 100%);
 }
 
 .cc-back {
     padding: 0;
     overflow: hidden;
-    background: #2a2824;
+    background: linear-gradient(135deg, #2a0f46, #7a1f5c);
     transform: rotateY(180deg);
 }
 
@@ -1381,13 +1936,14 @@ html {
     width: 44px;
     height: 32px;
     border-radius: 6px;
-    background: var(--hl);
+    background: linear-gradient(135deg, #ffe27a, #e0a93a);
 }
 
 .cc-number {
     font-family: "Courier New", monospace;
     font-size: 1.3rem;
     letter-spacing: 2px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .cc-bottom {
@@ -1405,7 +1961,7 @@ html {
 .cc-bottom small {
     font-size: 0.6rem;
     letter-spacing: 1px;
-    opacity: 0.7;
+    opacity: 0.75;
 }
 
 .cc-bottom span {
@@ -1419,7 +1975,7 @@ html {
 .cc-stripe {
     height: 44px;
     margin-top: 26px;
-    background: #000;
+    background: #0b0510;
 }
 
 .cc-cvc {
@@ -1450,18 +2006,18 @@ html {
 
 /* ----- Récapitulatif (colonne de droite) ----- */
 .checkout-side {
-    padding: 32px 26px;
+    padding: 34px 26px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    border-left: 2px solid var(--edge);
-    background: var(--paper);
-    border-radius: 0 16px 16px 0;
+    border-left: 1px solid var(--edge);
+    background: var(--paper-2);
+    border-radius: 0 22px 22px 0;
 }
 
 .checkout-side h3 {
     margin-bottom: 4px;
-    font-size: 1.2rem;
+    font-size: 1.5rem;
 }
 
 .mini-list {
@@ -1484,8 +2040,8 @@ html {
 .mini-row img {
     width: 48px;
     height: 48px;
-    border: 2px solid var(--edge);
-    border-radius: 8px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-sm);
     background: var(--card);
     object-fit: contain;
 }
@@ -1516,7 +2072,7 @@ html {
 .sum-line:first-of-type {
     margin-top: 8px;
     padding-top: 12px;
-    border-top: 2px dashed var(--line);
+    border-top: 1px dashed var(--line);
 }
 
 .sum-line .free {
@@ -1526,14 +2082,16 @@ html {
 .sum-line.total {
     margin-top: 4px;
     padding-top: 12px;
-    border-top: 2px solid var(--edge);
+    border-top: 1px solid var(--edge);
     color: var(--ink);
     font-family: var(--font-title);
-    font-size: 1.25rem;
+    font-size: 1.6rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
 }
 
 .checkout-side .buy-btn {
-    min-height: 52px;
+    min-height: 54px;
     margin-top: 10px;
     display: grid;
     place-items: center;
@@ -1550,20 +2108,19 @@ html {
 
 .submit-error {
     padding: 10px 12px;
-    border: 2px solid var(--danger);
+    border: 1px solid var(--danger);
     border-radius: 10px;
-    background: color-mix(in srgb, var(--danger) 12%, var(--card));
+    background: rgba(255, 61, 94, 0.12);
     color: var(--danger);
     font-size: 0.85rem;
     font-weight: 500;
 }
 
-/* Cercle qui tourne pendant l'envoi */
 .spinner {
     width: 22px;
     height: 22px;
-    border: 3px solid rgba(255, 255, 255, 0.35);
-    border-top-color: #fff;
+    border: 3px solid rgba(26, 6, 20, 0.25);
+    border-top-color: #1a0614;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }
@@ -1599,7 +2156,6 @@ html {
     stroke-linejoin: round;
 }
 
-/* La coche se dessine toute seule */
 .check circle {
     stroke: var(--ok);
     stroke-dasharray: 151;
@@ -1619,24 +2175,25 @@ html {
 }
 
 .success h2 {
-    font-size: 1.7rem;
+    font-size: 2.4rem;
+    font-style: italic;
 }
 
 .success .ref b {
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--hl);
-    color: #1c1b19;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--sunset);
+    color: #1a0614;
     letter-spacing: 1px;
 }
 
 .success .buy-btn {
     margin-top: 16px;
-    padding: 14px 30px;
+    padding: 15px 32px;
 }
 
 /* =====================================================
-   14. MESSAGE EN BAS (toast)
+   16. MESSAGE EN BAS (toast)
    ===================================================== */
 
 .toast {
@@ -1645,13 +2202,13 @@ html {
     bottom: 28px;
     z-index: 200;
     max-width: 90vw;
-    padding: 12px 22px;
-    border: 2px solid var(--edge);
-    border-radius: 10px;
-    background: var(--ink);
-    color: var(--paper);
+    padding: 13px 24px;
+    border: 1px solid var(--pink);
+    border-radius: 999px;
+    background: #14091f;
+    color: #fff;
     font-weight: 700;
-    box-shadow: 4px 4px 0 var(--hl);
+    box-shadow: 0 10px 40px rgba(255, 61, 139, 0.45);
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, 30px);
@@ -1664,7 +2221,7 @@ html {
 }
 
 /* =====================================================
-   15. TÉLÉPHONE ET PETITS ÉCRANS
+   17. TÉLÉPHONE ET PETITS ÉCRANS
    ===================================================== */
 
 @media (max-width: 860px) {
@@ -1674,8 +2231,8 @@ html {
 
     .checkout-side {
         border-left: none;
-        border-top: 2px solid var(--edge);
-        border-radius: 0 0 16px 16px;
+        border-top: 1px solid var(--edge);
+        border-radius: 0 0 22px 22px;
     }
 }
 
@@ -1688,17 +2245,60 @@ html {
         min-height: 200px;
         max-height: 260px;
         border-right: none;
-        border-bottom: 2px solid var(--edge);
+        border-bottom: 1px solid var(--edge);
     }
 }
 
 @media (max-width: 640px) {
+    .topbar {
+        padding: 12px 4vw;
+    }
+
     .topbar nav {
         display: none;
     }
 
     .top-actions {
         margin-left: auto;
+    }
+
+    /* Hero plus compact sur téléphone */
+    .hero {
+        min-height: 640px;
+        padding: 70px 5vw 130px;
+    }
+
+    .hero-sun {
+        width: 78vw;
+    }
+
+    .palms-left {
+        height: 50%;
+    }
+
+    .palms-right {
+        height: 40%;
+    }
+
+    .hero-stats b {
+        font-size: 1.7rem;
+    }
+
+    .toolbar {
+        padding-top: 48px;
+    }
+
+    /* Les catégories défilent horizontalement */
+    .chips.cats {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -5vw;
+        padding: 2px 5vw 8px;
+        scrollbar-width: none;
+    }
+
+    .chips.cats::-webkit-scrollbar {
+        display: none;
     }
 
     .grid {
@@ -1728,6 +2328,18 @@ html {
     .cc-number {
         font-size: 1.1rem;
     }
+
+    .float-wa {
+        left: 12px;
+        bottom: 14px;
+        padding: 9px 14px;
+        font-size: 0.78rem;
+    }
+
+    .to-top {
+        right: 12px;
+        bottom: 14px;
+    }
 }
 
 /* Pour les personnes qui préfèrent moins d'animations */
@@ -1735,5 +2347,643 @@ html {
     * {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+/* =====================================================
+   MA BOUTIQUE - PREMIUM VICE UPGRADE
+   Animations + Neon + Glassmorphism + Responsive
+   ===================================================== */
+
+/* 1. Smooth global animations */
+.shop {
+    background-image:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(255, 61, 139, 0.07),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 60%,
+            rgba(79, 140, 255, 0.06),
+            transparent 35%
+        );
+}
+
+.shop button,
+.shop a,
+.shop input,
+.shop select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.shop button {
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease,
+        border-color .25s ease;
+}
+
+/* 2. Premium navbar */
+.topbar {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    transition: background .3s ease, padding .3s ease;
+}
+
+.logo {
+    transition: transform .3s ease;
+}
+
+.logo:hover {
+    transform: translateY(-2px);
+}
+
+.logo-dot {
+    box-shadow: 0 0 18px rgba(255, 138, 61, .5);
+    animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+    0%, 100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.3);
+    }
+}
+
+.icon-btn {
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .08);
+}
+
+.icon-btn:hover {
+    transform: translateY(-4px) rotate(5deg);
+}
+
+/* 3. Hero improvements */
+.hero {
+    background-size: 200% 200%;
+    animation: sunsetMove 14s ease infinite alternate;
+}
+
+@keyframes sunsetMove {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+.hero-sun {
+    animation: sunGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes sunGlow {
+    from {
+        filter: brightness(1);
+        box-shadow: 0 0 80px 20px rgba(255, 120, 90, .35);
+    }
+    to {
+        filter: brightness(1.12);
+        box-shadow: 0 0 130px 40px rgba(255, 120, 90, .55);
+    }
+}
+
+.hero h1 {
+    animation: heroTitle 1s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes heroTitle {
+    from {
+        opacity: 0;
+        transform: translateY(45px) scale(.96);
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.hero h1 .hot {
+    background-size: 200% auto;
+    animation: titleGradient 5s linear infinite;
+}
+
+@keyframes titleGradient {
+    to {
+        background-position: 200% center;
+    }
+}
+
+/* 4. Ticker */
+.ticker {
+    border-top: 1px solid rgba(255,255,255,.25);
+    border-bottom: 1px solid rgba(255,255,255,.25);
+}
+
+.ticker:hover .ticker-track {
+    animation-play-state: paused;
+}
+
+/* 5. Search premium */
+.search {
+    min-height: 56px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .04);
+}
+
+.search:focus {
+    transform: translateY(-2px);
+    box-shadow:
+        0 0 0 4px rgba(255, 61, 139, .15),
+        0 12px 30px rgba(255, 61, 139, .12);
+}
+
+/* 6. Category buttons */
+.chip {
+    position: relative;
+    overflow: hidden;
+}
+
+.chip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.25),
+        transparent
+    );
+    transform: skewX(-20deg);
+    transition: left .5s ease;
+}
+
+.chip:hover::after {
+    left: 140%;
+}
+
+.chip.active {
+    transform: translateY(-2px);
+}
+
+/* 7. Product cards premium */
+.product {
+    isolation: isolate;
+    border-radius: 20px;
+    transition:
+        transform .35s cubic-bezier(.2,.8,.2,1),
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.product::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,.07),
+        transparent 45%,
+        rgba(255,61,139,.06)
+    );
+    transition: opacity .3s ease;
+}
+
+.product:hover::before {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .product:hover {
+        transform: translateY(-10px) scale(1.015);
+    }
+}
+
+.product:nth-child(6n + 1) {
+    animation-delay: .05s;
+}
+
+.product:nth-child(6n + 2) {
+    animation-delay: .10s;
+}
+
+.product:nth-child(6n + 3) {
+    animation-delay: .15s;
+}
+
+.product:nth-child(6n + 4) {
+    animation-delay: .20s;
+}
+
+.product:nth-child(6n + 5) {
+    animation-delay: .25s;
+}
+
+.product:nth-child(6n) {
+    animation-delay: .30s;
+}
+
+/* Product image */
+.product-media {
+    background-size: 180% 180%;
+    transition: background-position .5s ease;
+}
+
+.product-media img {
+    transition:
+        transform .7s cubic-bezier(.2,.8,.2,1),
+        filter .4s ease;
+}
+
+@media (hover: hover) {
+    .product:hover .product-media img {
+        transform: scale(1.09);
+        filter: saturate(1.12) contrast(1.03);
+    }
+}
+
+/* Product badge */
+.badge {
+    z-index: 3;
+    animation: badgeFloat 3s ease-in-out infinite;
+}
+
+@keyframes badgeFloat {
+    0%, 100% {
+        transform: rotate(-4deg) translateY(0);
+    }
+    50% {
+        transform: rotate(-4deg) translateY(-4px);
+    }
+}
+
+/* Favorite button */
+.heart {
+    z-index: 4;
+    backdrop-filter: blur(12px);
+}
+
+.heart:hover {
+    transform: scale(1.15) rotate(-8deg);
+}
+
+/* Product title */
+.product h2 {
+    transition: color .25s ease;
+}
+
+.product:hover h2 {
+    color: var(--pink);
+}
+
+/* Product price */
+.price {
+    transition: transform .25s ease;
+}
+
+.product:hover .price {
+    transform: scale(1.05);
+}
+
+/* 8. Buttons premium */
+.add-btn,
+.buy-btn,
+.btn-primary,
+.btn-ghost {
+    position: relative;
+    overflow: hidden;
+}
+
+.add-btn::before,
+.buy-btn::before,
+.btn-primary::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 50%;
+    height: 200%;
+    background: rgba(255,255,255,.3);
+    transform: rotate(25deg);
+    transition: left .55s ease;
+}
+
+.add-btn:hover::before,
+.buy-btn:hover::before,
+.btn-primary:hover::before {
+    left: 150%;
+}
+
+.add-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+}
+
+.buy-btn:hover:not(:disabled) {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(255, 61, 139, .35);
+}
+
+/* 9. Features section */
+.feature {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.feature::after {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    right: -50px;
+    top: -50px;
+    border-radius: 50%;
+    background: var(--pink);
+    opacity: .06;
+    transition: transform .4s ease;
+}
+
+.feature:hover::after {
+    transform: scale(2);
+}
+
+.feature:hover {
+    box-shadow: 0 18px 40px rgba(255,61,139,.13);
+}
+
+.feature-icon {
+    transition: transform .35s ease;
+}
+
+.feature:hover .feature-icon {
+    transform: scale(1.12) rotate(-5deg);
+}
+
+/* 10. Modal */
+.modal-wrap {
+    padding: 15px;
+}
+
+.modal,
+.checkout {
+    border-radius: 24px;
+    animation: modalPremium .4s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes modalPremium {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal > img {
+    transition: transform .5s ease;
+}
+
+.modal-close {
+    box-shadow: 0 5px 20px rgba(0,0,0,.12);
+}
+
+.modal-close:hover {
+    transform: rotate(90deg) scale(1.1);
+}
+
+/* 11. Cart drawer */
+.drawer {
+    box-shadow: -15px 0 60px rgba(0,0,0,.15);
+}
+
+.cart-row {
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+.cart-row:hover {
+    transform: translateX(-4px);
+    border-color: var(--pink);
+    box-shadow: 0 8px 20px rgba(255,61,139,.09);
+}
+
+.cart-row img {
+    transition: transform .3s ease;
+}
+
+.cart-row:hover img {
+    transform: scale(1.07);
+}
+
+.qty button:hover {
+    transform: scale(1.12);
+}
+
+/* 12. Checkout */
+.field input,
+.field select,
+.field textarea {
+    min-height: 46px;
+    border-radius: 12px;
+}
+
+.pay-tile {
+    cursor: pointer;
+}
+
+.pay-tile:hover {
+    box-shadow: 0 10px 25px rgba(255,61,139,.12);
+}
+
+.pay-tile.active {
+    transform: translateY(-2px);
+}
+
+.checkout-side {
+    background-image:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(255,61,139,.08),
+            transparent 40%
+        );
+}
+
+/* 13. Floating buttons */
+.float-wa {
+    animation: floatButton 3s ease-in-out infinite;
+}
+
+@keyframes floatButton {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+.float-wa:hover {
+    transform: translateY(-5px) scale(1.04);
+}
+
+.to-top.show {
+    animation: rise .35s ease both;
+}
+
+/* 14. Toast */
+.toast.show {
+    animation: toastPop .35s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes toastPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 20px) scale(.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+/* 15. Footer */
+.footer {
+    overflow: hidden;
+}
+
+.footer a {
+    transition: color .2s ease, letter-spacing .2s ease;
+}
+
+.footer a:hover {
+    color: var(--pink);
+    letter-spacing: .04em;
+}
+
+/* 16. Scrollbar */
+.shop::-webkit-scrollbar {
+    width: 8px;
+}
+
+.shop::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: linear-gradient(
+        var(--pink),
+        var(--orange),
+        var(--gold)
+    );
+}
+
+/* 17. Responsive improvements */
+@media (max-width: 640px) {
+    .hero {
+        min-height: 600px;
+    }
+
+    .hero h1 {
+        font-size: clamp(3rem, 15vw, 5rem);
+    }
+
+    .hero-sub {
+        font-size: .92rem;
+    }
+
+    .hero-btns {
+        gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+        padding: 13px 20px;
+        font-size: .78rem;
+    }
+
+    .grid {
+        gap: 20px;
+        padding-left: 4vw;
+        padding-right: 4vw;
+    }
+
+    .product {
+        border-radius: 17px;
+    }
+
+    .product-media {
+        aspect-ratio: 4 / 3;
+    }
+
+    .product-body {
+        padding: 15px;
+    }
+
+    .product-foot {
+        flex-wrap: wrap;
+    }
+
+    .product-foot .add-btn {
+        flex: 1;
+    }
+
+    .modal-info {
+        padding: 22px 18px;
+    }
+
+    .checkout {
+        max-height: 95vh;
+    }
+
+    .float-wa {
+        animation: none;
+    }
+}
+
+/* 18. Small screens */
+@media (max-width: 380px) {
+    .logo {
+        font-size: 1.2rem;
+    }
+
+    .icon-btn {
+        width: 38px;
+        height: 38px;
+    }
+
+    .hero h1 {
+        font-size: 2.8rem;
+    }
+
+    .price {
+        font-size: 1.5rem;
+    }
+}
+
+/* 19. Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .shop *,
+    .shop *::before,
+    .shop *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
     }
 }

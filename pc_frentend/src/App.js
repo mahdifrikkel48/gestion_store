@@ -9,7 +9,7 @@ import Addecran from "./addecran";
 import Clavier from "./clavier";
 import Souris from "./Souris";
 import Accesiore from "./accesiore";
-import Afficher from "./homme(1)";
+import Afficher from "./homme(2)";
 import Updatepc from "./updatepc";
 import Upt from "./updatechios";
 import UpdatePc from "./updatepc";

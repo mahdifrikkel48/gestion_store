@@ -19,7 +19,7 @@ class pcportebleController extends Controller
             'batries' => 'required|string',
             'discription' => 'required|string',
             'prix' => 'required|string',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:3000',
+            'image' => 'image|mimes:jpg,jpeg,png,webp|max:3000',
         ]);
 
         // Stocker l'image dans storage/app/public/pcportable
