@@ -87,4 +87,16 @@ class pcportebleController extends Controller
             'pc' => $pcc->fresh(),
         ], 200);
     }
+    public function delet($id){
+        $pc=pc_portable::find($id);
+        if(!$pc){
+            return response()->json([
+                "message"=>"ocunn pc trouver"
+            ],404);
+        }
+        $pc->delete();
+        return response()->json([
+            "message"=>"pc suprimer avec succese"
+        ],200);
+    }
 }

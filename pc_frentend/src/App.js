@@ -18,6 +18,7 @@ import Updateclavier from "./updateclavier";
 import Updateecran from "./updateecran";
 import Updatesouris from "./updateseris";
 import Updateaccessoire from "./updateaccesior";
+import Delete from "./delete";
 
 function Protected({ children }) {
   const token = localStorage.getItem("token");
@@ -43,6 +44,7 @@ export default function App() {
          <Route path="/updateportable/:id" element={<UpdatePcpo/>} />
          <Route path="/updateclavier/:id" element={<Updateclavier/>} />
          <Route path="/updateecran/:id" element={<Updateecran/>} />
+          <Route path="/suprimer" element={<Delete/>} />
          <Route path="/updatesouris/:id" element={<Updatesouris/>}/>
           <Route path="/updateaccessoire/:id" element={<Updateaccessoire/>}/>
         <Route path="*" element={<Navigate to="/homme" replace />} />

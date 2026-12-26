@@ -85,4 +85,17 @@ class erancontroller extends Controller
             'data' => $pcc->fresh()
         ], 200);
     }
+    public function delete($id){
+        $ecran=ecran::find($id);
+        if(!$ecran){
+            return response()->json([
+                "message"=>"pc introuvable"
+            ], 404);
+        }
+        $ecran->delete();
+        return response()->json([
+            "message"=>"pc suprimer avec succese"
+        ] ,200);
+        
+    }
 }

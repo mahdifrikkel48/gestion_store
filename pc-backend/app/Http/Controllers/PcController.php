@@ -88,4 +88,18 @@ class PcController extends Controller
             'pc' => $pcc->fresh(),
         ], 200);
     }
+    public function Delet($id){
+        $pcd=Pc::find($id);
+        if(!$pcd){
+            return response()->json([
+                "message"=>" pc introvoute"
+
+            ],404);
+
+        }
+        $pcd->delete();
+        return response()->json([
+            "message"=>"pc suprimer avec succes"
+        ],200);
+    }
 }

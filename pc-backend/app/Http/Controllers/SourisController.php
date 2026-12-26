@@ -67,4 +67,17 @@ class SourisController extends Controller
             'pc' => $pcc->fresh(),
         ], 200);
     }
+    public function delete($id){
+        $souris=souris::find($id);
+        if(!$souris){
+            return response()->json([
+                "message"=>"pc not found"
+            ],404);
+        }
+        $souris->delete();
+        return response()->json([
+            "message"=>"pc suprimmer aavec succese"
+        ],201);
+        
+    }
 }

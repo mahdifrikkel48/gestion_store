@@ -65,4 +65,18 @@ class AccesioreController extends Controller
             'pc' => $pcc->fresh(),
         ], 200);
     }
+    public function delete($id){
+        $acc=accesiore::find($id);
+        if(!$acc){
+            return response()->json([
+                "message"=>"pc not found"
+            ],404);
+        }
+        $acc->delete();
+        return response()->json([
+            "message"=>"pc suprimmer aavec succese"
+        ],201);
+        
+    }
 }
+

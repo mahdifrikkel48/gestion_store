@@ -88,4 +88,16 @@ class ClavierController extends Controller
             'data' => $pcc->fresh()
         ], 200);
     }
+    public function delete($id){
+        $clavier=clavier::find($id);
+        if(!$clavier){
+            return response()->json([
+                "message"=>"pc introuvable",
+            ],404);
+        }
+        $clavier->delete();
+        return response()->json([
+            "message"=>"clavier suprimer avec succese"
+        ],200);
+    }
 }
