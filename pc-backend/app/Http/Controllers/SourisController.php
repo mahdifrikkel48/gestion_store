@@ -68,7 +68,7 @@ class SourisController extends Controller
         ], 200);
     }
     public function delete($id){
-        $souris=souris::find($id);
+        $souris=seris::find($id);
         if(!$souris){
             return response()->json([
                 "message"=>"pc not found"
